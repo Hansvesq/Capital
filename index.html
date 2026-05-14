@@ -1,0 +1,3267 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1" />
+<title>Capital</title>
+<link rel="manifest" href="manifest.json" />
+<meta name="theme-color" content="#0A0B0D" media="(prefers-color-scheme: dark)" />
+<meta name="theme-color" content="#F7F8F5" media="(prefers-color-scheme: light)" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="Capital" />
+<link rel="apple-touch-icon" href="icon.svg" />
+<link rel="icon" href="icon.svg" type="image/svg+xml" />
+
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<script src="https://unpkg.com/lucide@latest"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+
+<style>
+  :root {
+    --bg: #0A0B0D;
+    --bg-2: #101216;
+    --surface: #15181D;
+    --surface-2: #1C2026;
+    --surface-3: #242932;
+    --border: rgba(255,255,255,0.06);
+    --border-2: rgba(255,255,255,0.10);
+    --border-strong: rgba(255,255,255,0.18);
+    --text: #F2F4F7;
+    --text-2: #A8B0BA;
+    --text-3: #6B7280;
+    --text-4: #4B5260;
+    --green: #10B981;
+    --green-2: #34D399;
+    --green-dim: rgba(16,185,129,0.14);
+    --gold: #D4A574;
+    --gold-2: #E0BB8C;
+    --gold-dim: rgba(212,165,116,0.14);
+    --red: #F87171;
+    --red-dim: rgba(248,113,113,0.14);
+    --amber: #FBBF24;
+    --amber-dim: rgba(251,191,36,0.14);
+    --blue: #60A5FA;
+    --blue-dim: rgba(96,165,250,0.14);
+    --violet: #A78BFA;
+    --violet-dim: rgba(167,139,250,0.14);
+    --ease-out: cubic-bezier(.16,1,.3,1);
+    --ease-spring: cubic-bezier(.34,1.56,.64,1);
+    --ease-sheet: cubic-bezier(.32,.72,0,1);
+    --shadow-card: 0 1px 0 rgba(255,255,255,0.04) inset, 0 12px 28px -8px rgba(0,0,0,0.5);
+    --shadow-pop: 0 24px 60px -12px rgba(0,0,0,0.7);
+  }
+  [data-theme="light"] {
+    --bg: #F7F8F5;
+    --bg-2: #EDEFE9;
+    --surface: #FFFFFF;
+    --surface-2: #F4F5F0;
+    --surface-3: #EAEBE5;
+    --border: rgba(10,11,13,0.06);
+    --border-2: rgba(10,11,13,0.10);
+    --border-strong: rgba(10,11,13,0.18);
+    --text: #0A0B0D;
+    --text-2: #444B56;
+    --text-3: #6B7280;
+    --text-4: #9CA3AF;
+    --green: #059669;
+    --green-2: #10B981;
+    --green-dim: rgba(16,185,129,0.12);
+    --gold: #B8895C;
+    --gold-2: #D4A574;
+    --gold-dim: rgba(184,137,92,0.12);
+    --red: #DC2626;
+    --red-dim: rgba(220,38,38,0.10);
+    --amber: #D97706;
+    --amber-dim: rgba(217,119,6,0.10);
+    --blue: #2563EB;
+    --blue-dim: rgba(37,99,235,0.10);
+    --violet: #7C3AED;
+    --violet-dim: rgba(124,58,237,0.10);
+    --shadow-card: 0 1px 0 rgba(255,255,255,0.6) inset, 0 6px 20px -4px rgba(10,11,13,0.10);
+    --shadow-pop: 0 24px 60px -12px rgba(10,11,13,0.25);
+  }
+
+  * { -webkit-tap-highlight-color: transparent; }
+  html { text-size-adjust: 100%; -webkit-text-size-adjust: 100%; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", system-ui, sans-serif;
+    font-feature-settings: "tnum", "ss01", "cv11";
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overscroll-behavior-y: none;
+    transition: background .35s var(--ease-out), color .25s var(--ease-out);
+  }
+  .num, .money { font-variant-numeric: tabular-nums; font-feature-settings: "tnum"; }
+
+  .surface { background: var(--surface); border: 1px solid var(--border); }
+  .surface-2 { background: var(--surface-2); border: 1px solid var(--border); }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 22px;
+    box-shadow: var(--shadow-card);
+  }
+  .card-flat {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+  }
+  .card-press {
+    transition: transform .18s var(--ease-out), background .18s var(--ease-out), box-shadow .25s var(--ease-out);
+  }
+  .card-press:active { transform: scale(.985); }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    font-weight: 600; font-size: 15px; line-height: 1; letter-spacing: -0.01em;
+    border-radius: 14px; padding: 12px 18px;
+    transition: transform .18s var(--ease-out), background .18s, color .18s, opacity .18s;
+    will-change: transform;
+  }
+  .btn:active { transform: scale(.965); filter: brightness(.96); }
+  .btn-primary { background: var(--green); color: #04130D; }
+  .btn-primary:hover { background: var(--green-2); }
+  .btn-ghost { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
+  .btn-ghost:hover { background: var(--surface-3); }
+  .btn-gold { background: var(--gold); color: #1A0F05; }
+  .btn-danger { background: var(--red-dim); color: var(--red); border: 1px solid var(--red-dim); }
+  .btn-link { background: transparent; color: var(--green); padding: 8px 4px; }
+
+  .input, .vi-input {
+    width: 100%;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 12px;
+    padding: 12px 14px;
+    font-size: 16px;
+    line-height: 1.2;
+    transition: border-color .18s var(--ease-out), background .18s, box-shadow .18s;
+    font-variant-numeric: tabular-nums;
+  }
+  .input:focus, .vi-input:focus {
+    outline: none;
+    border-color: rgba(16,185,129,0.6);
+    background: var(--surface);
+    box-shadow: 0 0 0 4px rgba(16,185,129,0.12);
+  }
+  .input::placeholder { color: var(--text-4); }
+  textarea.input { resize: vertical; min-height: 80px; }
+  select.input { appearance: none; background-image: linear-gradient(45deg, transparent 50%, var(--text-3) 50%), linear-gradient(135deg, var(--text-3) 50%, transparent 50%); background-position: calc(100% - 18px) 50%, calc(100% - 13px) 50%; background-size: 5px 5px; background-repeat: no-repeat; padding-right: 36px; }
+
+  .label { color: var(--text-2); font-size: 13px; font-weight: 500; letter-spacing: -0.01em; }
+  .hint { color: var(--text-3); font-size: 12px; }
+  .heading { letter-spacing: -0.022em; font-weight: 700; }
+  .heading-tight { letter-spacing: -0.028em; font-weight: 700; }
+  .hero-num { font-variant-numeric: tabular-nums; font-weight: 700; letter-spacing: -0.035em; line-height: 0.95; }
+
+  .chip {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 5px 10px;
+    border-radius: 999px;
+    font-size: 12px; font-weight: 600;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text-2);
+  }
+  .chip-green { background: var(--green-dim); color: var(--green); border-color: transparent; }
+  .chip-red { background: var(--red-dim); color: var(--red); border-color: transparent; }
+  .chip-amber { background: var(--amber-dim); color: var(--amber); border-color: transparent; }
+  .chip-gold { background: var(--gold-dim); color: var(--gold); border-color: transparent; }
+  .chip-blue { background: var(--blue-dim); color: var(--blue); border-color: transparent; }
+  .chip-violet { background: var(--violet-dim); color: var(--violet); border-color: transparent; }
+
+  .divider { height: 1px; background: var(--border); }
+
+  /* Sheet */
+  .sheet-backdrop {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.55);
+    backdrop-filter: blur(14px) saturate(140%);
+    -webkit-backdrop-filter: blur(14px) saturate(140%);
+    z-index: 60;
+    animation: backdropIn .25s var(--ease-out);
+  }
+  [data-theme="light"] .sheet-backdrop { background: rgba(20,22,26,0.35); }
+  .sheet {
+    position: fixed; left: 0; right: 0; bottom: 0;
+    background: var(--surface);
+    border-top-left-radius: 28px; border-top-right-radius: 28px;
+    border-top: 1px solid var(--border);
+    border-left: 1px solid var(--border);
+    border-right: 1px solid var(--border);
+    box-shadow: var(--shadow-pop);
+    z-index: 61;
+    animation: sheetUp .42s var(--ease-sheet);
+    max-height: 92vh;
+    display: flex; flex-direction: column;
+  }
+  .sheet-handle { width: 36px; height: 4px; background: rgba(255,255,255,0.18); border-radius: 999px; margin: 8px auto 4px; }
+  [data-theme="light"] .sheet-handle { background: rgba(0,0,0,0.18); }
+  @media (min-width: 640px) {
+    .sheet {
+      left: 50%; right: auto; bottom: auto; top: 50%;
+      transform: translate(-50%,-50%);
+      width: 560px; max-width: calc(100vw - 32px);
+      border-radius: 24px;
+      border: 1px solid var(--border);
+      animation: popIn .35s var(--ease-out);
+      max-height: 86vh;
+    }
+    .sheet-handle { display: none; }
+  }
+  @keyframes backdropIn { from{opacity:0} to{opacity:1} }
+  @keyframes sheetUp { from{transform:translateY(100%)} to{transform:translateY(0)} }
+  @keyframes popIn { from{transform:translate(-50%,-46%); opacity:0} to{transform:translate(-50%,-50%); opacity:1} }
+  @keyframes fadeIn { from{opacity:0} to{opacity:1} }
+  @keyframes scaleIn { from{transform:scale(.94); opacity:0} to{transform:scale(1); opacity:1} }
+  @keyframes slideUp { from{transform:translateY(8px); opacity:0} to{transform:translateY(0); opacity:1} }
+
+  /* Ring glow */
+  @keyframes ringGlow {
+    0%,100% { filter: drop-shadow(0 0 6px currentColor); }
+    50% { filter: drop-shadow(0 0 14px currentColor); }
+  }
+
+  /* Tab bar */
+  .tabbar {
+    position: fixed; bottom: 0; left: 0; right: 0;
+    background: color-mix(in srgb, var(--surface) 88%, transparent);
+    backdrop-filter: blur(24px) saturate(160%);
+    -webkit-backdrop-filter: blur(24px) saturate(160%);
+    border-top: 1px solid var(--border);
+    padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+    z-index: 40;
+  }
+  .tabbar-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 2px;
+    position: relative;
+  }
+  .tab-btn {
+    display: flex; flex-direction: column; align-items: center; gap: 3px;
+    padding: 8px 4px;
+    border-radius: 12px;
+    color: var(--text-3);
+    font-size: 10.5px; font-weight: 600;
+    transition: color .2s var(--ease-out), transform .18s var(--ease-out);
+    min-height: 50px;
+  }
+  .tab-btn.active { color: var(--green); }
+  .tab-btn:active { transform: scale(.94); }
+
+  /* Toast */
+  .toast-stack {
+    position: fixed; left: 50%; bottom: 84px;
+    transform: translateX(-50%);
+    z-index: 80;
+    display: flex; flex-direction: column; gap: 10px;
+    align-items: center; pointer-events: none;
+    max-width: calc(100vw - 24px);
+  }
+  @media (min-width: 640px) { .toast-stack { bottom: 28px; } }
+  .toast {
+    pointer-events: auto;
+    background: var(--surface-2);
+    border: 1px solid var(--border-2);
+    color: var(--text);
+    box-shadow: var(--shadow-pop);
+    border-radius: 14px;
+    padding: 12px 16px;
+    display: flex; align-items: center; gap: 12px;
+    min-width: 240px;
+    animation: slideUp .25s var(--ease-out);
+    font-size: 14px;
+  }
+
+  /* press */
+  .press { transition: transform .15s var(--ease-out); will-change: transform; }
+  .press:active { transform: scale(.97); }
+
+  /* Scrollbar (subtle) */
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-thumb { background: var(--border-2); border-radius: 999px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--border-strong); }
+
+  /* No-zoom inputs iOS */
+  input, select, textarea { font-size: 16px; }
+
+  /* Animated bg gradient for hero */
+  .gradient-mesh {
+    background:
+      radial-gradient(at 20% 0%, rgba(16,185,129,0.12), transparent 50%),
+      radial-gradient(at 80% 0%, rgba(212,165,116,0.10), transparent 50%),
+      radial-gradient(at 50% 100%, rgba(96,165,250,0.06), transparent 60%);
+  }
+
+  /* Sparkline polish */
+  .spark path { transition: stroke-dashoffset .8s var(--ease-out); }
+
+  /* Skeleton */
+  .skel { background: linear-gradient(90deg, var(--surface-2) 0%, var(--surface-3) 50%, var(--surface-2) 100%); background-size: 200% 100%; animation: shimmer 1.2s infinite; border-radius: 8px; }
+  @keyframes shimmer { 0%{background-position:200% 0} 100%{background-position:-200% 0} }
+
+  /* Switch */
+  .switch { width: 46px; height: 28px; background: var(--surface-3); border-radius: 999px; position: relative; transition: background .2s var(--ease-out); flex-shrink: 0; }
+  .switch::after { content: ''; position: absolute; left: 3px; top: 3px; width: 22px; height: 22px; background: white; border-radius: 999px; transition: transform .25s var(--ease-spring); box-shadow: 0 2px 4px rgba(0,0,0,.2); }
+  .switch.on { background: var(--green); }
+  .switch.on::after { transform: translateX(18px); }
+
+  /* No selection on UI chrome */
+  .ui-chrome { user-select: none; -webkit-user-select: none; }
+
+  /* Hide scrollbar utility */
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+  .no-scrollbar { scrollbar-width: none; }
+
+  /* Mobile tweaks */
+  @media (max-width: 640px) {
+    .icon-btn-mobile { min-width: 44px; min-height: 44px; }
+  }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel" data-presets="react">
+const { useState, useEffect, useMemo, useCallback, useRef, createContext, useContext, Fragment } = React;
+const { createPortal } = ReactDOM;
+
+/* ============================================================
+ * HELPERS
+ * ============================================================ */
+const uid = () => Math.random().toString(36).slice(2, 11);
+const today = () => new Date().toISOString().slice(0, 10);
+const now = () => Date.now();
+const monthOf = (iso) => (iso || today()).slice(0, 7);
+const yearOf = (iso) => (iso || today()).slice(0, 4);
+const daysBetween = (a, b) => Math.round((new Date(b) - new Date(a)) / 86400000);
+const addMonths = (iso, n) => { const d = new Date(iso); d.setMonth(d.getMonth() + n); return d.toISOString().slice(0,10); };
+const startOfMonth = (iso) => iso.slice(0,7) + '-01';
+const endOfMonth = (iso) => { const d = new Date(iso); d.setMonth(d.getMonth()+1, 0); return d.toISOString().slice(0,10); };
+
+const fmtCRC = (n, opts = {}) => {
+  if (n == null || isNaN(n)) return '₡0';
+  const { decimals = 0, sign = false, compact = false } = opts;
+  const abs = Math.abs(n);
+  let str;
+  if (compact && abs >= 1_000_000) {
+    str = '₡' + (abs / 1_000_000).toFixed(abs >= 10_000_000 ? 1 : 2) + 'M';
+  } else if (compact && abs >= 10_000) {
+    str = '₡' + (abs / 1000).toFixed(0) + 'K';
+  } else {
+    str = '₡' + abs.toLocaleString('es-CR', { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+  }
+  if (n < 0) return '−' + str;
+  if (sign && n > 0) return '+' + str;
+  return str;
+};
+const fmtPct = (n, decimals = 1) => (n == null || isNaN(n)) ? '—' : (n * 100).toFixed(decimals) + '%';
+const fmtDate = (iso) => {
+  if (!iso) return '';
+  const d = new Date(iso);
+  return d.toLocaleDateString('es-CR', { day: 'numeric', month: 'short' });
+};
+const fmtDateLong = (iso) => {
+  if (!iso) return '';
+  const d = new Date(iso);
+  return d.toLocaleDateString('es-CR', { day: 'numeric', month: 'long', year: 'numeric' });
+};
+
+const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
+const sum = (arr, fn = (x) => x) => arr.reduce((a, b) => a + (fn(b) || 0), 0);
+const avg = (arr, fn = (x) => x) => arr.length ? sum(arr, fn) / arr.length : 0;
+
+/* ============================================================
+ * CATEGORIES (CR-relevant)
+ * ============================================================ */
+const CAT_INCOME = ['Salario', 'Nakit ventas', 'Freelance', 'Intereses', 'Dividendos', 'Bono', 'Otro ingreso'];
+const CAT_EXPENSE = [
+  'Comida', 'Mercado', 'Transporte', 'Combustible', 'Alquiler', 'Servicios',
+  'Internet', 'Teléfono', 'Salud', 'Gimnasio', 'Universidad', 'Suscripciones',
+  'Ropa', 'Salidas', 'Caprichos', 'Regalos', 'Mascotas', 'Hogar',
+  'Nakit materiales', 'Nakit feria', 'Nakit envíos', 'Nakit publicidad',
+  'Impuestos', 'Comisiones bancarias', 'Otro gasto'
+];
+
+/* ============================================================
+ * DEFAULT STATE
+ * ============================================================ */
+const DEFAULT_STATE = {
+  version: 1,
+  profile: {
+    name: '',
+    birthYear: null,
+    onboarded: false,
+    monthlyIncomeExpected: 0,
+    hourlyRate: 2000,
+  },
+  accounts: {
+    personal_bn:  { id: 'personal_bn',  name: 'BN Personal',    type: 'checking', balance: 0, owner: 'personal', color: '#10B981', icon: 'building-2', enabled: true,  order: 0 },
+    sinpe:        { id: 'sinpe',        name: 'SINPE',          type: 'wallet',   balance: 0, owner: 'personal', color: '#60A5FA', icon: 'smartphone', enabled: true,  order: 1 },
+    cash_personal:{ id: 'cash_personal',name: 'Efectivo',       type: 'cash',     balance: 0, owner: 'personal', color: '#A78BFA', icon: 'wallet',     enabled: true,  order: 2 },
+    ahorros:      { id: 'ahorros',      name: 'Ahorros',        type: 'savings',  balance: 0, owner: 'personal', color: '#D4A574', icon: 'piggy-bank', enabled: true,  order: 3 },
+    nakit_bn:     { id: 'nakit_bn',     name: 'BN Nakit',       type: 'checking', balance: 0, owner: 'nakit',    color: '#34D399', icon: 'gem',        enabled: true,  order: 4 },
+    cash_nakit:   { id: 'cash_nakit',   name: 'Caja Nakit',     type: 'cash',     balance: 0, owner: 'nakit',    color: '#FBBF24', icon: 'banknote',   enabled: true,  order: 5 },
+  },
+  transactions: [],
+  transfers: [],
+  pending: [],
+  investments: [],
+  investmentTx: [],
+  goals: [],
+  nakit: {
+    products: [],
+    sales: [],
+    clients: [],
+    ferias: [],
+  },
+  taxes: {
+    iva: { enabled: true, rate: 0.13 },
+    renta: { enabled: true },
+    monthlyClosed: {},
+  },
+  budgets: {},
+  netWorthHistory: [],
+  coach: {
+    targetSavingsRate: 0.30,
+    emergencyMonths: 6,
+    snoozedAlerts: {},
+  },
+  achievements: {},
+  settings: {
+    theme: 'dark',
+    privacy: false,
+    pat: null,
+    gistId: null,
+  },
+  sync: {
+    lastPulled: null,
+    lastPushed: null,
+  },
+  stats: {},
+};
+
+/* ============================================================
+ * STORAGE
+ * ============================================================ */
+const STORAGE_KEY = 'capital_state_v1';
+const deepMerge = (target, source) => {
+  if (Array.isArray(source)) return source;
+  if (typeof source !== 'object' || source === null) return source;
+  const out = Array.isArray(target) ? [] : { ...(target || {}) };
+  for (const k of Object.keys(source)) {
+    if (typeof source[k] === 'object' && !Array.isArray(source[k]) && source[k] !== null) {
+      out[k] = deepMerge(target?.[k], source[k]);
+    } else {
+      out[k] = source[k];
+    }
+  }
+  for (const k of Object.keys(target || {})) {
+    if (!(k in out)) out[k] = target[k];
+  }
+  return out;
+};
+const loadLocal = () => {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return { ...DEFAULT_STATE };
+    return deepMerge(DEFAULT_STATE, JSON.parse(raw));
+  } catch { return { ...DEFAULT_STATE }; }
+};
+const saveLocal = (s) => {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(s)); } catch {}
+};
+
+/* ============================================================
+ * GIST SYNC
+ * ============================================================ */
+const GIST_FILENAME = 'capital-data.json';
+const pullGist = async (pat, gistId) => {
+  const r = await fetch(`https://api.github.com/gists/${gistId}`, { headers: { Authorization: `token ${pat}` } });
+  if (!r.ok) throw new Error('No se pudo leer el gist');
+  const j = await r.json();
+  const content = j.files?.[GIST_FILENAME]?.content;
+  if (!content) throw new Error('El gist no tiene capital-data.json');
+  return JSON.parse(content);
+};
+const pushGist = async (pat, gistId, data) => {
+  const body = { files: { [GIST_FILENAME]: { content: JSON.stringify(data, null, 2) } } };
+  const r = await fetch(`https://api.github.com/gists/${gistId}`, {
+    method: 'PATCH',
+    headers: { Authorization: `token ${pat}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  });
+  if (!r.ok) throw new Error('No se pudo guardar en el gist');
+};
+const createGist = async (pat, data) => {
+  const body = {
+    description: 'Capital · datos personales y empresa',
+    public: false,
+    files: { [GIST_FILENAME]: { content: JSON.stringify(data, null, 2) } },
+  };
+  const r = await fetch('https://api.github.com/gists', {
+    method: 'POST',
+    headers: { Authorization: `token ${pat}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  });
+  if (!r.ok) throw new Error('No se pudo crear el gist');
+  const j = await r.json();
+  return j.id;
+};
+
+/* ============================================================
+ * COMPUTE — Pure functions
+ * ============================================================ */
+const enabledAccounts = (s) => Object.values(s.accounts).filter(a => a.enabled).sort((a, b) => a.order - b.order);
+const accountsByOwner = (s, owner) => enabledAccounts(s).filter(a => a.owner === owner);
+
+const netWorth = (s) => {
+  const cashAccounts = sum(enabledAccounts(s), a => a.balance);
+  const inv = sum(s.investments, i => (i.qty || 0) * (i.lastPrice || i.costBasis || 0));
+  return cashAccounts + inv;
+};
+const netWorthByOwner = (s) => {
+  const personal = sum(accountsByOwner(s, 'personal'), a => a.balance);
+  const nakit = sum(accountsByOwner(s, 'nakit'), a => a.balance);
+  const inv = sum(s.investments, i => (i.qty || 0) * (i.lastPrice || i.costBasis || 0));
+  return { personal, nakit, investments: inv, total: personal + nakit + inv };
+};
+
+const txInMonth = (s, ym) => s.transactions.filter(t => t.date.startsWith(ym));
+const incomeIn = (s, ym, owner = null) => sum(txInMonth(s, ym).filter(t => t.type === 'income' && (!owner || t.owner === owner)), t => t.amount);
+const expensesIn = (s, ym, owner = null) => sum(txInMonth(s, ym).filter(t => t.type === 'expense' && (!owner || t.owner === owner)), t => t.amount);
+
+const monthlyCashflow = (s, ym, owner = null) => {
+  const inc = incomeIn(s, ym, owner);
+  const exp = expensesIn(s, ym, owner);
+  return { income: inc, expense: exp, net: inc - exp };
+};
+
+const savingsRate = (s, ym) => {
+  const cf = monthlyCashflow(s, ym, 'personal');
+  if (!cf.income) return 0;
+  return Math.max(0, cf.net / cf.income);
+};
+const avgSavingsRate = (s, months = 3) => {
+  const now = new Date();
+  let total = 0, count = 0;
+  for (let i = 0; i < months; i++) {
+    const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+    const ym = d.toISOString().slice(0,7);
+    const cf = monthlyCashflow(s, ym, 'personal');
+    if (cf.income > 0) { total += cf.net / cf.income; count++; }
+  }
+  return count ? total / count : 0;
+};
+
+const fixedExpensesAvg = (s, months = 3) => {
+  const fixedCats = new Set(['Alquiler','Servicios','Internet','Teléfono','Universidad','Suscripciones','Gimnasio']);
+  const now = new Date();
+  let total = 0;
+  for (let i = 1; i <= months; i++) {
+    const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+    const ym = d.toISOString().slice(0,7);
+    total += sum(txInMonth(s, ym).filter(t => t.type === 'expense' && fixedCats.has(t.category)), t => t.amount);
+  }
+  return total / months;
+};
+
+const emergencyFund = (s) => sum(accountsByOwner(s, 'personal').filter(a => a.type === 'savings'), a => a.balance);
+const emergencyTarget = (s) => fixedExpensesAvg(s, 3) * (s.coach.emergencyMonths || 6);
+
+const portfolioValue = (s) => sum(s.investments, i => (i.qty || 0) * (i.lastPrice || i.costBasis || 0));
+const portfolioCost = (s) => sum(s.investments, i => (i.qty || 0) * (i.costBasis || 0));
+const portfolioPL = (s) => portfolioValue(s) - portfolioCost(s);
+
+const portfolioAllocation = (s) => {
+  const byType = {};
+  for (const inv of s.investments) {
+    const v = (inv.qty || 0) * (inv.lastPrice || inv.costBasis || 0);
+    byType[inv.type] = (byType[inv.type] || 0) + v;
+  }
+  return byType;
+};
+
+const nakitPL = (s, ym) => {
+  const salesInMonth = s.nakit.sales.filter(sl => sl.date.startsWith(ym));
+  const revenue = sum(salesInMonth, sl => sl.qty * sl.unitPrice);
+  const cogs = sum(salesInMonth, sl => {
+    const p = s.nakit.products.find(p => p.id === sl.productId);
+    return p ? sl.qty * (p.materialCost || 0) : 0;
+  });
+  const opExpensesTx = txInMonth(s, ym).filter(t => t.type === 'expense' && t.owner === 'nakit');
+  const opex = sum(opExpensesTx, t => t.amount);
+  const profit = revenue - cogs - opex;
+  return { revenue, cogs, opex, profit, margin: revenue ? profit / revenue : 0, sales: salesInMonth.length };
+};
+
+const ivaForMonth = (s, ym) => {
+  const rate = s.taxes.iva.rate || 0.13;
+  const sales = s.nakit.sales.filter(sl => sl.date.startsWith(ym));
+  const salesGross = sum(sales, sl => sl.qty * sl.unitPrice);
+  const salesBase = salesGross / (1 + rate);
+  const ivaCollected = salesGross - salesBase;
+  const purchases = txInMonth(s, ym).filter(t => t.type === 'expense' && t.owner === 'nakit');
+  const purchasesGross = sum(purchases, t => t.amount);
+  const purchasesBase = purchasesGross / (1 + rate);
+  const ivaPaid = purchasesGross - purchasesBase;
+  const toPay = Math.max(0, ivaCollected - ivaPaid);
+  return { ivaCollected, ivaPaid, toPay, salesGross, purchasesGross };
+};
+
+const rentaAnnualEstimate = (s, year) => {
+  let revenue = 0, opex = 0, cogs = 0;
+  for (let m = 1; m <= 12; m++) {
+    const ym = `${year}-${String(m).padStart(2,'0')}`;
+    const pl = nakitPL(s, ym);
+    revenue += pl.revenue; opex += pl.opex; cogs += pl.cogs;
+  }
+  const profit = revenue - cogs - opex;
+  const tramos = [
+    { hasta: 4_181_000, tasa: 0 },
+    { hasta: 6_244_000, tasa: 0.10 },
+    { hasta: 10_414_000, tasa: 0.15 },
+    { hasta: 20_872_000, tasa: 0.20 },
+    { hasta: Infinity, tasa: 0.25 },
+  ];
+  let tax = 0, remaining = profit, prev = 0;
+  for (const t of tramos) {
+    if (remaining <= 0) break;
+    const slice = Math.min(remaining, t.hasta - prev);
+    tax += slice * t.tasa;
+    remaining -= slice;
+    prev = t.hasta;
+  }
+  return { revenue, cogs, opex, profit, tax, effectiveRate: profit > 0 ? tax / profit : 0 };
+};
+
+/* ============================================================
+ * WEALTH LADDER
+ * ============================================================ */
+const WEALTH_LADDER = [
+  { level: 1, name: 'Cimientos', goal: 'Fondo de emergencia inicial', target: 1_000_000, check: (s) => emergencyFund(s) >= 1_000_000, hint: 'Acumulá ₡1M en una cuenta de ahorros separada. No la toques.' },
+  { level: 2, name: 'Sin deuda mala', goal: 'Cero deuda con APR > 15%', target: 0, check: () => true, hint: 'Tarjetas y créditos caros primero. Usá el método avalanche.' },
+  { level: 3, name: 'Colchón completo', goal: 'Fondo = 6 meses de gastos', target: 0, check: (s) => emergencyFund(s) >= emergencyTarget(s) && emergencyTarget(s) > 0, hint: 'Reserva real para perder el ingreso sin perder el sueño.' },
+  { level: 4, name: 'Inversionista', goal: 'Invertís ≥ 20% del ingreso', target: 0.20, check: (s) => avgSavingsRate(s, 3) >= 0.20 && portfolioValue(s) > 0, hint: 'DCA mensual en un ETF mundial. Sin timing del mercado.' },
+  { level: 5, name: 'Diversificado', goal: '3+ clases de activos', target: 3, check: (s) => Object.keys(portfolioAllocation(s)).length >= 3, hint: 'Acciones, bonos, real estate. Reduce riesgo concentrado.' },
+  { level: 6, name: 'Activos productivos', goal: 'Ingresos pasivos > ₡0', target: 0, check: (s) => sum(s.transactions.filter(t => t.type === 'income' && (t.category === 'Dividendos' || t.category === 'Intereses')), t => t.amount) > 0, hint: 'Dividendos, intereses, alquileres. Tu dinero trabajando.' },
+  { level: 7, name: 'Libertad', goal: 'Pasivo ≥ gastos mensuales', target: 0, check: () => false, hint: 'El número mágico: tu portafolio te paga la vida.' },
+];
+const currentWealthLevel = (s) => {
+  let last = 0;
+  for (const step of WEALTH_LADDER) {
+    if (step.check(s)) last = step.level;
+    else break;
+  }
+  return last;
+};
+
+/* ============================================================
+ * INSIGHTS / COACH ALERTS
+ * ============================================================ */
+const computeInsights = (s) => {
+  const out = [];
+  const ym = monthOf(today());
+  const cf = monthlyCashflow(s, ym, 'personal');
+  const sr = cf.income ? cf.net / cf.income : 0;
+  if (cf.income > 0) {
+    out.push({
+      id: 'savings-rate',
+      tone: sr >= 0.30 ? 'good' : sr >= 0.10 ? 'info' : 'warn',
+      icon: 'piggy-bank',
+      label: 'Tasa de ahorro este mes',
+      value: fmtPct(sr, 0),
+      hint: sr >= 0.30 ? 'Vas en ruta de riqueza real.' : sr >= 0.10 ? 'Aceptable. Apuntá a 30%+.' : 'Bajo. Revisá gastos variables.',
+    });
+  }
+  const ef = emergencyFund(s);
+  const et = emergencyTarget(s);
+  if (et > 0) {
+    const pct = ef / et;
+    out.push({
+      id: 'emergency',
+      tone: pct >= 1 ? 'good' : pct >= 0.5 ? 'info' : 'warn',
+      icon: 'shield',
+      label: 'Fondo de emergencia',
+      value: fmtPct(pct, 0),
+      hint: `${fmtCRC(ef, { compact: true })} de ${fmtCRC(et, { compact: true })} (${s.coach.emergencyMonths}m)`,
+    });
+  }
+  const pv = portfolioValue(s);
+  const pc = portfolioCost(s);
+  if (pv > 0) {
+    const pl = pv - pc;
+    out.push({
+      id: 'portfolio',
+      tone: pl >= 0 ? 'good' : 'warn',
+      icon: 'trending-up',
+      label: 'Portafolio',
+      value: fmtCRC(pv, { compact: true }),
+      hint: `${pl >= 0 ? '+' : ''}${fmtCRC(pl, { compact: true })} (${fmtPct(pc ? pl/pc : 0, 1)})`,
+    });
+  }
+  if (cf.income > 0) {
+    const exp = cf.expense;
+    const prevYm = (() => { const d = new Date(); d.setMonth(d.getMonth()-1); return d.toISOString().slice(0,7); })();
+    const prev = expensesIn(s, prevYm, 'personal');
+    if (prev > 0) {
+      const delta = (exp - prev) / prev;
+      if (Math.abs(delta) > 0.10) {
+        out.push({
+          id: 'expense-delta',
+          tone: delta > 0 ? 'warn' : 'good',
+          icon: delta > 0 ? 'trending-up' : 'trending-down',
+          label: 'Gastos vs mes anterior',
+          value: (delta > 0 ? '+' : '') + fmtPct(delta, 0),
+          hint: delta > 0 ? 'Subiste el ritmo. Revisá qué cambió.' : 'Bajaste el gasto. Aprovechá para invertir el ahorro.',
+        });
+      }
+    }
+  }
+  const nk = nakitPL(s, ym);
+  if (nk.revenue > 0) {
+    out.push({
+      id: 'nakit',
+      tone: nk.profit > 0 ? 'good' : 'warn',
+      icon: 'gem',
+      label: 'Utilidad Nakit (mes)',
+      value: fmtCRC(nk.profit, { compact: true }),
+      hint: `Margen ${fmtPct(nk.margin, 0)} · ${nk.sales} ventas`,
+    });
+  }
+  return out;
+};
+
+/* ============================================================
+ * INVESTMENT ANALYSIS (personalized)
+ * ============================================================ */
+const investmentAnalysis = (s) => {
+  const cashPersonal = sum(accountsByOwner(s, 'personal'), a => a.balance);
+  const ef = emergencyFund(s);
+  const et = emergencyTarget(s);
+  const emergencyMissing = Math.max(0, et - ef);
+  const dNow = new Date();
+  let incSum = 0, expSum = 0, n = 0;
+  for (let i = 0; i < 3; i++) {
+    const d = new Date(dNow.getFullYear(), dNow.getMonth() - i, 1);
+    const ym = d.toISOString().slice(0, 7);
+    const cf = monthlyCashflow(s, ym, 'personal');
+    if (cf.income > 0 || cf.expense > 0) { incSum += cf.income; expSum += cf.expense; n++; }
+  }
+  const avgIncome = n ? incSum / n : (s.profile.monthlyIncomeExpected || 0);
+  const avgExpense = n ? expSum / n : 0;
+  const monthlySurplus = Math.max(0, avgIncome - avgExpense);
+  const buffer = Math.max(avgExpense, 150_000);
+  const reserve = et + buffer;
+  const invertibleLumpSum = Math.max(0, cashPersonal - reserve);
+  const dcaSuggested = monthlySurplus * 0.7;
+  const status = emergencyMissing > 0 ? 'fix_emergency' : invertibleLumpSum > 0 ? 'ready' : 'low_cash';
+  return { cashPersonal, ef, et, emergencyMissing, avgIncome, avgExpense, monthlySurplus, buffer, reserve, invertibleLumpSum, dcaSuggested, status };
+};
+
+const recommendedAllocation = (age) => {
+  const equity = Math.max(0.20, Math.min(0.90, (110 - age) / 100));
+  const speculative = age < 35 ? 0.05 : 0.02;
+  const equityNet = equity * (1 - speculative);
+  const bonds = Math.max(0, 1 - equity - speculative);
+  return { equity: equityNet, bonds, speculative };
+};
+
+const INVESTMENT_RECS = {
+  equity: {
+    name: 'Acciones globales',
+    icon: 'globe',
+    color: 'var(--green)',
+    rationale: 'El motor de crecimiento. Diversificá entre miles de empresas — no apuestes a una sola.',
+    products: [
+      { ticker: 'VWCE', name: 'Vanguard FTSE All-World', detail: '~3,700 empresas globales. Histórico ~7% real. La opción "una sola para todo".', where: 'Interactive Brokers · Trading 212' },
+      { ticker: 'VT', name: 'Vanguard Total World Stock', detail: 'Equivalente USD a VWCE. Si tu broker es estadounidense.', where: 'Interactive Brokers · Acobo' },
+      { ticker: 'VOO', name: 'Vanguard S&P 500', detail: 'Solo USA. ~10% histórico nominal. Más rendimiento, menos diversificación.', where: 'Interactive Brokers · Trading 212' },
+    ],
+  },
+  bonds: {
+    name: 'Renta fija',
+    icon: 'landmark',
+    color: 'var(--blue)',
+    rationale: 'Reduce volatilidad. Mientras más cerca de necesitar la plata, más bonos.',
+    products: [
+      { ticker: 'EUROBONOS CR', name: 'Eurobonos Costa Rica (USD)', detail: '5–7% en USD. Riesgo país, alto rendimiento. Vencimientos 2031, 2043, 2050.', where: 'BN Valores · BCT Valores · Acobo' },
+      { ticker: 'TP$', name: 'Títulos Hacienda en USD', detail: 'Deuda interna CR en dólares. Menor liquidez que eurobonos.', where: 'Cualquier puesto de bolsa' },
+      { ticker: 'AGG', name: 'iShares Core US Aggregate Bond', detail: 'Bonos USD investment grade. ~4-5% yield, baja volatilidad.', where: 'Interactive Brokers' },
+    ],
+  },
+  speculative: {
+    name: 'Especulativo (opcional)',
+    icon: 'flame',
+    color: 'var(--gold)',
+    rationale: 'Solo plata que podés perder. Máximo 5-10% del portafolio. No es ahorro, es lotería con math.',
+    products: [
+      { ticker: 'BTC', name: 'Bitcoin', detail: 'Reserva digital. Volátil ±50%. Hold mínimo 4 años.', where: 'Binance (P2P SINPE) · Kraken' },
+      { ticker: 'ETH', name: 'Ethereum', detail: 'Infraestructura DeFi. Más utilidad que BTC, más riesgo.', where: 'Binance · Kraken' },
+    ],
+  },
+};
+
+const BROKERS_CR = [
+  { name: 'BN Valores', flag: 'CR', type: 'Puesto de bolsa local', desc: 'Bonos CR, fondos en ₡ y USD. Fácil si ya sos cliente BN.', best: 'Bonos CR · Fondos en ₡', url: 'bnvalores.com' },
+  { name: 'BCT Valores', flag: 'CR', type: 'Puesto de bolsa local', desc: 'Acceso fuerte a eurobonos. Buen servicio en USD.', best: 'Eurobonos USD', url: 'bct.fi.cr' },
+  { name: 'INS Valores', flag: 'CR', type: 'Puesto de bolsa local', desc: 'Fondos conservadores. Perfil bajo riesgo.', best: 'Fondos USD conservadores', url: 'insvalores.com' },
+  { name: 'Acobo', flag: 'CR', type: 'Puesto de bolsa con acceso internacional', desc: 'Vía Pershing accedés a ETFs y acciones USA desde CR.', best: 'ETFs USA desde CR', url: 'acobo.com' },
+  { name: 'Interactive Brokers', flag: 'INTL', type: 'Broker internacional', desc: 'El estándar global. Comisiones mínimas. Todos los ETFs UCITS y USA. Cuenta personal $0.', best: 'Portafolio ETF mundial', url: 'interactivebrokers.com' },
+  { name: 'Trading 212', flag: 'INTL', type: 'Broker europeo', desc: 'Cero comisiones en ETFs UCITS. Compra fraccionada. App muy simple.', best: 'Empezar con DCA pequeño', url: 'trading212.com' },
+  { name: 'Binance', flag: 'CRYPTO', type: 'Exchange crypto', desc: 'Compra crypto con SINPE Móvil vía P2P. Tu fiat ↔ USDT ↔ BTC/ETH.', best: 'BTC y ETH desde colones', url: 'binance.com' },
+];
+
+/* ============================================================
+ * COMPOUND CALCULATOR
+ * ============================================================ */
+const compound = ({ initial = 0, monthly = 0, years = 10, rate = 0.07 }) => {
+  const months = years * 12;
+  const r = rate / 12;
+  const future = initial * Math.pow(1 + r, months) + monthly * ((Math.pow(1 + r, months) - 1) / r);
+  const contributed = initial + monthly * months;
+  return { future, contributed, gains: future - contributed };
+};
+
+/* ============================================================
+ * TOAST
+ * ============================================================ */
+const Toast = (() => {
+  let subs = [];
+  let counter = 0;
+  return {
+    push: (kind, message, opts = {}) => {
+      const id = ++counter;
+      const t = { id, kind, message, action: opts.action, duration: opts.duration ?? 3500 };
+      subs.forEach(s => s({ type: 'add', t }));
+      setTimeout(() => subs.forEach(s => s({ type: 'remove', id })), t.duration);
+      return id;
+    },
+    success: (m, o) => Toast.push('success', m, o),
+    error: (m, o) => Toast.push('error', m, o),
+    info: (m, o) => Toast.push('info', m, o),
+    warning: (m, o) => Toast.push('warning', m, o),
+    subscribe: (fn) => { subs.push(fn); return () => subs = subs.filter(s => s !== fn); },
+  };
+})();
+
+const ToastStack = () => {
+  const [toasts, setToasts] = useState([]);
+  useEffect(() => Toast.subscribe(e => {
+    if (e.type === 'add') setToasts(ts => [...ts, e.t]);
+    if (e.type === 'remove') setToasts(ts => ts.filter(x => x.id !== e.id));
+  }), []);
+  return (
+    <div className="toast-stack">
+      {toasts.map(t => (
+        <div key={t.id} className="toast">
+          <Icon name={t.kind === 'success' ? 'check-circle-2' : t.kind === 'error' ? 'alert-circle' : t.kind === 'warning' ? 'alert-triangle' : 'info'}
+                size={18} style={{ color: t.kind === 'success' ? 'var(--green)' : t.kind === 'error' ? 'var(--red)' : t.kind === 'warning' ? 'var(--amber)' : 'var(--blue)' }} />
+          <span className="flex-1">{t.message}</span>
+          {t.action && <button className="text-[var(--green)] font-semibold text-sm" onClick={t.action.onClick}>{t.action.label}</button>}
+        </div>
+      ))}
+    </div>
+  );
+};
+
+/* ============================================================
+ * STATE PROVIDER
+ * ============================================================ */
+const StateCtx = createContext();
+const useStore = () => useContext(StateCtx);
+
+const StateProvider = ({ children }) => {
+  const [state, setState] = useState(() => loadLocal());
+  const stateRef = useRef(state);
+  stateRef.current = state;
+
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', state.settings.theme || 'dark');
+  }, [state.settings.theme]);
+
+  const update = useCallback((fn) => {
+    setState(prev => {
+      const next = fn(prev);
+      saveLocal(next);
+      return next;
+    });
+  }, []);
+
+  const actions = useMemo(() => ({
+    update,
+    setProfile: (patch) => update(s => ({ ...s, profile: { ...s.profile, ...patch } })),
+    setSettings: (patch) => update(s => ({ ...s, settings: { ...s.settings, ...patch } })),
+    addTransaction: (tx) => update(s => {
+      const id = tx.id || uid();
+      const full = { id, verified: false, ...tx, amount: Number(tx.amount) || 0 };
+      const accounts = { ...s.accounts };
+      if (accounts[full.account]) {
+        const delta = full.type === 'income' ? full.amount : -full.amount;
+        accounts[full.account] = { ...accounts[full.account], balance: (accounts[full.account].balance || 0) + delta };
+      }
+      return { ...s, transactions: [full, ...s.transactions], accounts };
+    }),
+    removeTransaction: (id) => update(s => {
+      const tx = s.transactions.find(t => t.id === id);
+      if (!tx) return s;
+      const accounts = { ...s.accounts };
+      if (accounts[tx.account]) {
+        const delta = tx.type === 'income' ? -tx.amount : tx.amount;
+        accounts[tx.account] = { ...accounts[tx.account], balance: (accounts[tx.account].balance || 0) + delta };
+      }
+      return { ...s, transactions: s.transactions.filter(t => t.id !== id), accounts };
+    }),
+    addTransfer: (tr) => update(s => {
+      const full = { id: tr.id || uid(), date: tr.date || today(), ...tr, amount: Number(tr.amount) || 0 };
+      const accounts = { ...s.accounts };
+      if (accounts[full.from]) accounts[full.from] = { ...accounts[full.from], balance: accounts[full.from].balance - full.amount };
+      if (accounts[full.to])   accounts[full.to]   = { ...accounts[full.to],   balance: accounts[full.to].balance   + full.amount };
+      return { ...s, transfers: [full, ...s.transfers], accounts };
+    }),
+    adjustBalance: (accountId, newBalance) => update(s => {
+      const accounts = { ...s.accounts };
+      if (accounts[accountId]) accounts[accountId] = { ...accounts[accountId], balance: Number(newBalance) || 0 };
+      return { ...s, accounts };
+    }),
+    setAccount: (accountId, patch) => update(s => {
+      const accounts = { ...s.accounts };
+      if (accounts[accountId]) accounts[accountId] = { ...accounts[accountId], ...patch };
+      return { ...s, accounts };
+    }),
+    addInvestment: (inv) => update(s => ({ ...s, investments: [{ id: uid(), ...inv }, ...s.investments] })),
+    updateInvestment: (id, patch) => update(s => ({ ...s, investments: s.investments.map(i => i.id === id ? { ...i, ...patch } : i) })),
+    removeInvestment: (id) => update(s => ({ ...s, investments: s.investments.filter(i => i.id !== id) })),
+    addInvestmentTx: (itx) => update(s => {
+      const full = { id: uid(), date: today(), ...itx };
+      let investments = [...s.investments];
+      const inv = investments.find(i => i.id === full.investmentId);
+      if (inv) {
+        if (full.action === 'buy') {
+          const oldVal = inv.qty * inv.costBasis;
+          const newQty = inv.qty + full.qty;
+          inv.costBasis = newQty > 0 ? (oldVal + full.qty * full.price) / newQty : 0;
+          inv.qty = newQty;
+        } else if (full.action === 'sell') {
+          inv.qty = Math.max(0, inv.qty - full.qty);
+        }
+      }
+      return { ...s, investmentTx: [full, ...s.investmentTx], investments };
+    }),
+    addGoal: (g) => update(s => ({ ...s, goals: [{ id: uid(), current: 0, ...g }, ...s.goals] })),
+    updateGoal: (id, patch) => update(s => ({ ...s, goals: s.goals.map(g => g.id === id ? { ...g, ...patch } : g) })),
+    removeGoal: (id) => update(s => ({ ...s, goals: s.goals.filter(g => g.id !== id) })),
+    // Nakit
+    addProduct: (p) => update(s => ({ ...s, nakit: { ...s.nakit, products: [{ id: uid(), ...p }, ...s.nakit.products] } })),
+    updateProduct: (id, patch) => update(s => ({ ...s, nakit: { ...s.nakit, products: s.nakit.products.map(p => p.id === id ? { ...p, ...patch } : p) } })),
+    removeProduct: (id) => update(s => ({ ...s, nakit: { ...s.nakit, products: s.nakit.products.filter(p => p.id !== id) } })),
+    addSale: (sale) => update(s => {
+      const full = { id: uid(), date: today(), ...sale, qty: Number(sale.qty) || 1, unitPrice: Number(sale.unitPrice) || 0 };
+      const total = full.qty * full.unitPrice;
+      const accounts = { ...s.accounts };
+      const accId = full.account || 'nakit_bn';
+      if (accounts[accId]) accounts[accId] = { ...accounts[accId], balance: accounts[accId].balance + total };
+      const tx = {
+        id: uid(), date: full.date, type: 'income', account: accId, amount: total,
+        category: 'Nakit ventas', note: `Venta · ${s.nakit.products.find(p=>p.id===full.productId)?.name || 'producto'}`,
+        owner: 'nakit', verified: false, linkedSaleId: full.id,
+      };
+      const products = s.nakit.products.map(p => p.id === full.productId ? { ...p, stock: Math.max(0, (p.stock || 0) - full.qty) } : p);
+      return { ...s, transactions: [tx, ...s.transactions], accounts,
+        nakit: { ...s.nakit, sales: [full, ...s.nakit.sales], products } };
+    }),
+    addFeria: (f) => update(s => ({ ...s, nakit: { ...s.nakit, ferias: [{ id: uid(), ...f }, ...s.nakit.ferias] } })),
+    updateFeria: (id, patch) => update(s => ({ ...s, nakit: { ...s.nakit, ferias: s.nakit.ferias.map(f => f.id === id ? { ...f, ...patch } : f) } })),
+    addClient: (c) => update(s => ({ ...s, nakit: { ...s.nakit, clients: [{ id: uid(), createdAt: today(), ...c }, ...s.nakit.clients] } })),
+  }), [update]);
+
+  // Snapshot net worth daily
+  useEffect(() => {
+    const t = setTimeout(() => {
+      const todayIso = today();
+      const last = state.netWorthHistory[state.netWorthHistory.length - 1];
+      if (!last || last.date !== todayIso) {
+        const total = netWorth(state);
+        const by = netWorthByOwner(state);
+        update(s => ({
+          ...s,
+          netWorthHistory: [...s.netWorthHistory.slice(-89), { date: todayIso, total, byOwner: by }],
+        }));
+      }
+    }, 800);
+    return () => clearTimeout(t);
+  }, []);
+
+  // Periodic gist push
+  useEffect(() => {
+    const t = setInterval(() => {
+      const s = stateRef.current;
+      if (s.settings.pat && s.settings.gistId) {
+        pushGist(s.settings.pat, s.settings.gistId, s).then(() => {
+          update(s2 => ({ ...s2, sync: { ...s2.sync, lastPushed: Date.now() } }));
+        }).catch(() => {});
+      }
+    }, 60_000);
+    return () => clearInterval(t);
+  }, []);
+
+  return <StateCtx.Provider value={{ state, actions }}>{children}</StateCtx.Provider>;
+};
+
+/* ============================================================
+ * UI PRIMITIVES
+ * ============================================================ */
+let __lucideScheduled = false;
+const scheduleLucide = () => {
+  if (__lucideScheduled) return;
+  __lucideScheduled = true;
+  requestAnimationFrame(() => {
+    __lucideScheduled = false;
+    if (window.lucide) window.lucide.createIcons();
+  });
+};
+const Icon = ({ name, size = 20, className = '', style = {} }) => {
+  useEffect(() => { scheduleLucide(); }, [name]);
+  return <i data-lucide={name} style={{ width: size, height: size, display: 'inline-flex', ...style }} className={className}></i>;
+};
+
+const Money = ({ n, sign = false, compact = false, className = '', muted = false, tone = null, decimals = 0 }) => {
+  const { state } = useStore();
+  if (state.settings.privacy && !muted) return <span className={`money ${className}`}>••••</span>;
+  let color = '';
+  if (tone === 'good' || (tone === 'auto' && n > 0)) color = 'var(--green)';
+  else if (tone === 'bad' || (tone === 'auto' && n < 0)) color = 'var(--red)';
+  else if (tone === 'gold') color = 'var(--gold)';
+  return <span className={`money ${className}`} style={{ color: color || undefined }}>{fmtCRC(n, { sign, compact, decimals })}</span>;
+};
+
+const Card = ({ children, className = '', onClick, hoverable = false }) => (
+  <div className={`card ${onClick || hoverable ? 'card-press cursor-pointer' : ''} ${className}`} onClick={onClick}>
+    {children}
+  </div>
+);
+
+const Btn = ({ children, variant = 'ghost', size = 'md', className = '', leadingIcon, trailingIcon, ...props }) => {
+  const sizes = { sm: 'px-3 py-2 text-[13px] rounded-[10px]', md: 'px-4 py-3 text-[15px] rounded-[14px]', lg: 'px-5 py-3.5 text-[16px] rounded-[16px]' };
+  const variants = {
+    primary: 'btn-primary',
+    ghost: 'btn-ghost',
+    gold: 'btn-gold',
+    danger: 'btn-danger',
+    link: 'btn-link',
+  };
+  return (
+    <button {...props} className={`btn ${variants[variant]} ${sizes[size]} ${className}`}>
+      {leadingIcon && <Icon name={leadingIcon} size={16} />}
+      {children}
+      {trailingIcon && <Icon name={trailingIcon} size={16} />}
+    </button>
+  );
+};
+
+const Field = ({ label, hint, children }) => (
+  <div className="space-y-1.5">
+    {label && <div className="label">{label}</div>}
+    {children}
+    {hint && <div className="hint">{hint}</div>}
+  </div>
+);
+
+const Sheet = ({ open, onClose, title, subtitle, children, footer, maxWidth }) => {
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e) => { if (e.key === 'Escape') { e.stopPropagation(); onClose(); } };
+    document.addEventListener('keydown', onKey);
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      document.body.style.overflow = '';
+    };
+  }, [open, onClose]);
+  if (!open) return null;
+  return createPortal(
+    <Fragment>
+      <div className="sheet-backdrop" onClick={onClose} />
+      <div className="sheet" style={maxWidth ? { width: maxWidth } : {}} onClick={e => e.stopPropagation()}>
+        <div className="sheet-handle" />
+        <div className="flex items-start justify-between px-5 pt-3 pb-3 ui-chrome">
+          <div className="min-w-0">
+            <div className="heading text-[19px]">{title}</div>
+            {subtitle && <div className="hint mt-0.5">{subtitle}</div>}
+          </div>
+          <button onClick={onClose} className="press h-9 w-9 -mr-1 rounded-full surface-2 flex items-center justify-center">
+            <Icon name="x" size={18} />
+          </button>
+        </div>
+        <div className="px-5 pb-4 overflow-y-auto flex-1">{children}</div>
+        {footer && <div className="px-5 py-4 border-t" style={{ borderColor: 'var(--border)' }}>{footer}</div>}
+      </div>
+    </Fragment>,
+    document.body
+  );
+};
+
+const Switch = ({ on, onChange }) => (
+  <button className={`switch ${on ? 'on' : ''}`} onClick={() => onChange(!on)} />
+);
+
+const ProgressBar = ({ value, max = 1, tone = 'green', height = 6 }) => {
+  const pct = clamp(max > 0 ? value / max : 0, 0, 1) * 100;
+  const colors = { green: 'var(--green)', gold: 'var(--gold)', red: 'var(--red)', amber: 'var(--amber)', blue: 'var(--blue)' };
+  return (
+    <div className="rounded-full overflow-hidden" style={{ background: 'var(--surface-3)', height }}>
+      <div className="h-full rounded-full transition-all duration-700" style={{ width: `${pct}%`, background: colors[tone], boxShadow: `0 0 12px ${colors[tone]}40` }} />
+    </div>
+  );
+};
+
+const Sparkline = ({ data, height = 38, color = 'var(--green)', fillOpacity = 0.18, stroke = 2 }) => {
+  if (!data || data.length < 2) return <div style={{ height }} />;
+  const min = Math.min(...data);
+  const max = Math.max(...data);
+  const range = max - min || 1;
+  const w = 100;
+  const h = height;
+  const pts = data.map((d, i) => [i * (w / (data.length - 1)), h - ((d - min) / range) * (h - 6) - 3]);
+  const path = pts.map(([x, y], i) => (i === 0 ? `M${x},${y}` : `L${x},${y}`)).join(' ');
+  const area = path + ` L${w},${h} L0,${h} Z`;
+  return (
+    <svg viewBox={`0 0 ${w} ${h}`} preserveAspectRatio="none" style={{ width: '100%', height, display: 'block' }} className="spark">
+      <path d={area} fill={color} fillOpacity={fillOpacity} />
+      <path d={path} stroke={color} strokeWidth={stroke} fill="none" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+      {pts.length > 0 && <circle cx={pts[pts.length-1][0]} cy={pts[pts.length-1][1]} r={2.2} fill={color} />}
+    </svg>
+  );
+};
+
+const Ring = ({ value, size = 130, stroke = 12, color = 'var(--green)', track = 'var(--surface-3)', label, sublabel, children, glow = false }) => {
+  const r = (size - stroke) / 2;
+  const c = 2 * Math.PI * r;
+  const offset = c - clamp(value, 0, 1) * c;
+  return (
+    <div className="relative inline-flex items-center justify-center" style={{ width: size, height: size }}>
+      <svg width={size} height={size} className="-rotate-90">
+        <circle cx={size/2} cy={size/2} r={r} stroke={track} strokeWidth={stroke} fill="none" />
+        <circle cx={size/2} cy={size/2} r={r} stroke={color} strokeWidth={stroke} fill="none"
+                strokeLinecap="round"
+                strokeDasharray={c}
+                strokeDashoffset={offset}
+                style={{
+                  transition: 'stroke-dashoffset .9s var(--ease-out)',
+                  filter: glow ? 'drop-shadow(0 0 10px ' + color + ')' : 'none',
+                  color: color,
+                }} />
+      </svg>
+      <div className="absolute inset-0 flex flex-col items-center justify-center">
+        {children || (
+          <Fragment>
+            <div className="hero-num text-2xl">{Math.round(value * 100)}%</div>
+            {label && <div className="hint mt-0.5 text-center">{label}</div>}
+            {sublabel && <div className="hint mt-0.5 text-center" style={{ fontSize: 10 }}>{sublabel}</div>}
+          </Fragment>
+        )}
+      </div>
+    </div>
+  );
+};
+
+const Tabs = ({ value, onChange, items }) => (
+  <div className="flex gap-1 p-1 rounded-2xl surface-2 overflow-x-auto no-scrollbar">
+    {items.map(it => (
+      <button key={it.value} onClick={() => onChange(it.value)}
+              className={`press flex-1 min-w-fit whitespace-nowrap px-4 py-2 rounded-xl text-[13px] font-semibold transition-colors ${value === it.value ? '' : 'text-[var(--text-3)]'}`}
+              style={value === it.value ? { background: 'var(--surface)', color: 'var(--text)', boxShadow: '0 1px 0 var(--border-2) inset' } : {}}>
+        {it.label}
+      </button>
+    ))}
+  </div>
+);
+
+/* ============================================================
+ * ONBOARDING
+ * ============================================================ */
+const OnboardingView = () => {
+  const { actions } = useStore();
+  const [step, setStep] = useState(0);
+  const [name, setName] = useState('');
+  const [birthYear, setBirthYear] = useState('');
+  const [income, setIncome] = useState('');
+  const [balances, setBalances] = useState({ personal_bn: '', sinpe: '', cash_personal: '', ahorros: '', nakit_bn: '', cash_nakit: '' });
+
+  const next = () => setStep(s => s + 1);
+  const back = () => setStep(s => Math.max(0, s - 1));
+
+  const finish = () => {
+    actions.update(s => {
+      const accs = { ...s.accounts };
+      for (const k of Object.keys(balances)) {
+        if (accs[k]) accs[k] = { ...accs[k], balance: Number(balances[k]) || 0 };
+      }
+      return {
+        ...s,
+        profile: { ...s.profile, name, birthYear: Number(birthYear) || null, monthlyIncomeExpected: Number(income) || 0, onboarded: true },
+        accounts: accs,
+        netWorthHistory: [{ date: today(), total: sum(Object.values(accs), a => a.balance), byOwner: netWorthByOwner({ ...s, accounts: accs }) }],
+      };
+    });
+    Toast.success('¡Capital listo!');
+  };
+
+  return (
+    <div className="min-h-screen flex flex-col items-center justify-center px-6 py-8 gradient-mesh">
+      <div className="w-full max-w-md space-y-6" style={{ animation: 'scaleIn .4s var(--ease-out)' }}>
+        <div className="text-center space-y-3">
+          <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl"
+               style={{ background: 'linear-gradient(135deg, var(--green) 0%, var(--gold) 100%)' }}>
+            <Icon name="circle-dollar-sign" size={32} style={{ color: '#04130D' }} />
+          </div>
+          <div className="heading-tight text-3xl">Capital</div>
+          <div className="hint" style={{ fontSize: 14 }}>Tu sala de control financiera.</div>
+        </div>
+
+        <Card className="p-6 space-y-5">
+          {step === 0 && (
+            <div className="space-y-5">
+              <div>
+                <div className="heading text-xl mb-1">¿Cómo te llamás?</div>
+                <div className="hint">Usamos tu nombre en los saludos.</div>
+              </div>
+              <Field label="Nombre">
+                <input className="input" value={name} onChange={e => setName(e.target.value)} placeholder="Hans" autoFocus />
+              </Field>
+              <Field label="Año de nacimiento" hint="Para sugerir asignación de inversiones según tu edad.">
+                <input type="number" className="input" value={birthYear} onChange={e => setBirthYear(e.target.value)} placeholder="2003" />
+              </Field>
+              <Btn variant="primary" className="w-full" onClick={next} disabled={!name.trim()}>Continuar</Btn>
+            </div>
+          )}
+          {step === 1 && (
+            <div className="space-y-5">
+              <div>
+                <div className="heading text-xl mb-1">Ingreso mensual esperado</div>
+                <div className="hint">Aproximado. Lo refinás luego.</div>
+              </div>
+              <Field label="Salario / ingreso fijo (₡/mes)">
+                <input type="number" className="input" value={income} onChange={e => setIncome(e.target.value)} placeholder="450000" autoFocus />
+              </Field>
+              <div className="flex gap-2">
+                <Btn variant="ghost" className="flex-1" onClick={back}>Atrás</Btn>
+                <Btn variant="primary" className="flex-1" onClick={next}>Continuar</Btn>
+              </div>
+            </div>
+          )}
+          {step === 2 && (
+            <div className="space-y-5">
+              <div>
+                <div className="heading text-xl mb-1">Saldos actuales</div>
+                <div className="hint">Tal cual están hoy. Dejá 0 lo que no usés.</div>
+              </div>
+              <div className="space-y-3 max-h-[44vh] overflow-y-auto -mx-2 px-2">
+                {[
+                  ['personal_bn',  'BN Personal',  '#10B981', 'building-2'],
+                  ['sinpe',        'SINPE',        '#60A5FA', 'smartphone'],
+                  ['cash_personal','Efectivo',     '#A78BFA', 'wallet'],
+                  ['ahorros',      'Ahorros',      '#D4A574', 'piggy-bank'],
+                  ['nakit_bn',     'BN Nakit',     '#34D399', 'gem'],
+                  ['cash_nakit',   'Caja Nakit',   '#FBBF24', 'banknote'],
+                ].map(([k, name, color, icon]) => (
+                  <div key={k} className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0" style={{ background: color + '22', color }}>
+                      <Icon name={icon} size={18} />
+                    </div>
+                    <div className="flex-1 text-[14px] font-medium">{name}</div>
+                    <input type="number" className="input w-32 text-right" placeholder="0"
+                           value={balances[k]} onChange={e => setBalances(b => ({ ...b, [k]: e.target.value }))} />
+                  </div>
+                ))}
+              </div>
+              <div className="flex gap-2">
+                <Btn variant="ghost" className="flex-1" onClick={back}>Atrás</Btn>
+                <Btn variant="primary" className="flex-1" onClick={finish}>Empezar</Btn>
+              </div>
+            </div>
+          )}
+          <div className="flex justify-center gap-2 pt-2">
+            {[0,1,2].map(i => (
+              <div key={i} className="h-1.5 rounded-full transition-all" style={{ width: i === step ? 24 : 8, background: i <= step ? 'var(--green)' : 'var(--surface-3)' }} />
+            ))}
+          </div>
+        </Card>
+
+        <div className="text-center hint" style={{ fontSize: 11 }}>
+          Tus datos viven solo en tu dispositivo. Podés sincronizar con un Gist privado de GitHub luego.
+        </div>
+      </div>
+    </div>
+  );
+};
+
+/* ============================================================
+ * DASHBOARD
+ * ============================================================ */
+const DashboardView = ({ onNav }) => {
+  const { state, actions } = useStore();
+  const profile = state.profile;
+  const nw = useMemo(() => netWorthByOwner(state), [state]);
+  const insights = useMemo(() => computeInsights(state), [state]);
+  const wealthLevel = useMemo(() => currentWealthLevel(state), [state]);
+  const ladderStep = WEALTH_LADDER[Math.min(wealthLevel, WEALTH_LADDER.length - 1)];
+  const nextStep = WEALTH_LADDER[Math.min(wealthLevel + 1, WEALTH_LADDER.length - 1)] || ladderStep;
+  const ym = monthOf(today());
+  const cfPersonal = monthlyCashflow(state, ym, 'personal');
+  const sr = avgSavingsRate(state, 3);
+  const pv = portfolioValue(state);
+  const ef = emergencyFund(state);
+  const et = emergencyTarget(state);
+  const alloc = portfolioAllocation(state);
+  const diversificationScore = Math.min(1, Object.keys(alloc).length / 3);
+  const growth = (() => {
+    const h = state.netWorthHistory;
+    if (h.length < 2) return 0;
+    const first = h[0].total;
+    const last = h[h.length - 1].total;
+    if (!first) return 0;
+    return Math.min(1, Math.max(0, (last - first) / first / 0.5));
+  })();
+  const sparkData = state.netWorthHistory.map(h => h.total);
+
+  const greeting = (() => {
+    const h = new Date().getHours();
+    if (h < 6) return 'Buenas noches';
+    if (h < 12) return 'Buenos días';
+    if (h < 19) return 'Buenas tardes';
+    return 'Buenas noches';
+  })();
+
+  return (
+    <div className="space-y-5 pb-4">
+      {/* Header */}
+      <div className="flex items-center justify-between">
+        <div>
+          <div className="hint">{greeting}{profile.name ? ',' : ''}</div>
+          <div className="heading text-2xl mt-0.5">{profile.name || 'tu posición'}</div>
+        </div>
+        <button onClick={() => actions.setSettings({ privacy: !state.settings.privacy })}
+                className="press surface-2 h-10 w-10 rounded-full flex items-center justify-center" title="Privacidad">
+          <Icon name={state.settings.privacy ? 'eye-off' : 'eye'} size={18} style={{ color: 'var(--text-3)' }} />
+        </button>
+      </div>
+
+      {/* Patrimonio neto hero */}
+      <Card className="p-6 relative overflow-hidden">
+        <div className="absolute inset-0 gradient-mesh opacity-60 pointer-events-none" />
+        <div className="relative">
+          <div className="hint mb-2">Patrimonio neto</div>
+          <div className="flex items-baseline gap-2 flex-wrap">
+            <Money n={nw.total} className="hero-num text-5xl" />
+            {sparkData.length >= 2 && (() => {
+              const delta = sparkData[sparkData.length-1] - sparkData[0];
+              const tone = delta >= 0 ? 'green' : 'red';
+              return (
+                <span className={`chip chip-${tone === 'green' ? 'green' : 'red'} ml-1`}>
+                  <Icon name={delta >= 0 ? 'trending-up' : 'trending-down'} size={12} />
+                  {delta >= 0 ? '+' : ''}<Money n={delta} compact muted />
+                </span>
+              );
+            })()}
+          </div>
+          <div className="mt-3 -mx-2">
+            <Sparkline data={sparkData.length >= 2 ? sparkData : [nw.total, nw.total]} height={48} color="var(--green)" />
+          </div>
+          <div className="grid grid-cols-3 gap-3 mt-4">
+            <div>
+              <div className="hint" style={{ fontSize: 11 }}>Personal</div>
+              <Money n={nw.personal} compact className="font-semibold text-[15px]" />
+            </div>
+            <div>
+              <div className="hint" style={{ fontSize: 11 }}>Nakit</div>
+              <Money n={nw.nakit} compact className="font-semibold text-[15px]" style={{ color: 'var(--green-2)' }} />
+            </div>
+            <div>
+              <div className="hint" style={{ fontSize: 11 }}>Inversiones</div>
+              <Money n={nw.investments} compact className="font-semibold text-[15px]" style={{ color: 'var(--gold)' }} />
+            </div>
+          </div>
+        </div>
+      </Card>
+
+      {/* Three rings */}
+      <Card className="p-5">
+        <div className="flex items-center justify-between mb-3">
+          <div className="heading text-[15px]">Indicadores</div>
+          <div className="hint" style={{ fontSize: 12 }}>Promedio 3M</div>
+        </div>
+        <div className="grid grid-cols-3 gap-2">
+          <div className="flex flex-col items-center">
+            <Ring value={Math.min(1, sr / 0.40)} size={92} stroke={9} color="var(--green)" glow={sr >= 0.30}>
+              <div className="hero-num text-lg">{fmtPct(sr, 0)}</div>
+            </Ring>
+            <div className="hint mt-1.5 text-center" style={{ fontSize: 11 }}>Ahorro</div>
+          </div>
+          <div className="flex flex-col items-center">
+            <Ring value={diversificationScore} size={92} stroke={9} color="var(--gold)" glow={diversificationScore >= 1}>
+              <div className="hero-num text-lg">{Object.keys(alloc).length || 0}</div>
+            </Ring>
+            <div className="hint mt-1.5 text-center" style={{ fontSize: 11 }}>Activos</div>
+          </div>
+          <div className="flex flex-col items-center">
+            <Ring value={Math.min(1, et > 0 ? ef / et : 0)} size={92} stroke={9} color="var(--blue)" glow={ef >= et && et > 0}>
+              <div className="hero-num text-lg">{et > 0 ? Math.round(ef/et*100) : 0}%</div>
+            </Ring>
+            <div className="hint mt-1.5 text-center" style={{ fontSize: 11 }}>Colchón</div>
+          </div>
+        </div>
+      </Card>
+
+      {/* Wealth Ladder */}
+      <Card className="p-5 card-press" onClick={() => onNav('coach')}>
+        <div className="flex items-center justify-between mb-3">
+          <div className="flex items-center gap-2">
+            <Icon name="trending-up" size={16} style={{ color: 'var(--gold)' }} />
+            <div className="heading text-[15px]">Escalera</div>
+          </div>
+          <span className="chip chip-gold">Nivel {wealthLevel} / 7</span>
+        </div>
+        <div className="heading-tight text-xl mb-1">{ladderStep.name}</div>
+        <div className="hint mb-3">{ladderStep.goal}</div>
+        <ProgressBar value={wealthLevel} max={7} tone="gold" height={8} />
+        <div className="mt-3 surface-2 rounded-xl p-3 flex items-start gap-2.5">
+          <Icon name="arrow-up-right" size={16} style={{ color: 'var(--green)', marginTop: 2 }} />
+          <div>
+            <div className="text-[13px] font-semibold">Siguiente · {nextStep.name}</div>
+            <div className="hint mt-0.5">{nextStep.hint}</div>
+          </div>
+        </div>
+      </Card>
+
+      {/* This month cashflow */}
+      <Card className="p-5">
+        <div className="flex items-center justify-between mb-3">
+          <div className="heading text-[15px]">Este mes · Personal</div>
+          <button className="hint press" style={{ fontSize: 12, color: 'var(--green)' }} onClick={() => onNav('personal')}>Ver →</button>
+        </div>
+        <div className="grid grid-cols-3 gap-3">
+          <div>
+            <div className="hint" style={{ fontSize: 11 }}>Ingresos</div>
+            <Money n={cfPersonal.income} compact className="font-semibold text-base" tone="good" />
+          </div>
+          <div>
+            <div className="hint" style={{ fontSize: 11 }}>Gastos</div>
+            <Money n={cfPersonal.expense} compact className="font-semibold text-base" tone="bad" />
+          </div>
+          <div>
+            <div className="hint" style={{ fontSize: 11 }}>Neto</div>
+            <Money n={cfPersonal.net} compact className="font-semibold text-base" tone="auto" />
+          </div>
+        </div>
+      </Card>
+
+      {/* Insights */}
+      {insights.length > 0 && (
+        <div className="space-y-2.5">
+          <div className="heading text-[15px] px-1">Consejos del Coach</div>
+          <div className="grid grid-cols-2 gap-2.5">
+            {insights.slice(0, 4).map(it => {
+              const toneColor = { good: 'var(--green)', warn: 'var(--amber)', bad: 'var(--red)', info: 'var(--blue)' }[it.tone] || 'var(--text-2)';
+              return (
+                <Card key={it.id} className="p-3.5">
+                  <div className="flex items-center gap-2 mb-1">
+                    <Icon name={it.icon} size={14} style={{ color: toneColor }} />
+                    <div className="hint" style={{ fontSize: 11 }}>{it.label}</div>
+                  </div>
+                  <div className="font-semibold text-[18px]" style={{ color: toneColor }}>{it.value}</div>
+                  <div className="hint mt-1" style={{ fontSize: 11, lineHeight: 1.35 }}>{it.hint}</div>
+                </Card>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      {/* Quick actions */}
+      <Card className="p-4">
+        <div className="heading text-[15px] mb-3">Acceso rápido</div>
+        <div className="grid grid-cols-4 gap-2">
+          {[
+            ['personal','wallet','Personal','var(--green)'],
+            ['nakit','gem','Nakit','var(--green-2)'],
+            ['inv','trending-up','Invertir','var(--gold)'],
+            ['taxes','file-text','Impuestos','var(--blue)'],
+          ].map(([k, icon, label, color]) => (
+            <button key={k} onClick={() => onNav(k)} className="press surface-2 rounded-xl py-3 flex flex-col items-center gap-1.5">
+              <Icon name={icon} size={20} style={{ color }} />
+              <div className="text-[11px] font-semibold" style={{ color: 'var(--text-2)' }}>{label}</div>
+            </button>
+          ))}
+        </div>
+      </Card>
+    </div>
+  );
+};
+
+/* ============================================================
+ * PERSONAL VIEW
+ * ============================================================ */
+const TxRow = ({ tx, account, onClick }) => {
+  const isIncome = tx.type === 'income';
+  const tone = isIncome ? 'var(--green)' : 'var(--text)';
+  const cat = tx.category || (isIncome ? 'Ingreso' : 'Gasto');
+  return (
+    <button onClick={onClick} className="press w-full flex items-center gap-3 p-3 rounded-xl text-left transition-colors hover:bg-[var(--surface-2)]">
+      <div className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0"
+           style={{ background: isIncome ? 'var(--green-dim)' : 'var(--surface-3)', color: isIncome ? 'var(--green)' : 'var(--text-2)' }}>
+        <Icon name={isIncome ? 'arrow-down-left' : 'arrow-up-right'} size={16} />
+      </div>
+      <div className="flex-1 min-w-0">
+        <div className="font-medium text-[14px] truncate">{tx.note || cat}</div>
+        <div className="hint truncate" style={{ fontSize: 11 }}>
+          {cat} · {account?.name || tx.account} · {fmtDate(tx.date)}
+        </div>
+      </div>
+      <Money n={isIncome ? tx.amount : -tx.amount} className="font-semibold text-[14px]" tone="auto" />
+    </button>
+  );
+};
+
+const TxForm = ({ open, onClose, owner = 'personal', existing = null }) => {
+  const { state, actions } = useStore();
+  const [type, setType] = useState(existing?.type || 'expense');
+  const [amount, setAmount] = useState(existing?.amount || '');
+  const [account, setAccount] = useState(existing?.account || accountsByOwner(state, owner)[0]?.id);
+  const [category, setCategory] = useState(existing?.category || (type === 'income' ? CAT_INCOME[0] : CAT_EXPENSE[0]));
+  const [date, setDate] = useState(existing?.date || today());
+  const [note, setNote] = useState(existing?.note || '');
+
+  useEffect(() => {
+    if (!existing) setCategory(type === 'income' ? CAT_INCOME[0] : CAT_EXPENSE[0]);
+  }, [type]);
+
+  const accs = accountsByOwner(state, owner);
+  const acc = state.accounts[account];
+
+  const submit = () => {
+    if (!amount || !account) { Toast.error('Falta monto o cuenta'); return; }
+    if (existing) {
+      actions.removeTransaction(existing.id);
+    }
+    actions.addTransaction({ type, amount: Number(amount), account, category, date, note, owner });
+    Toast.success(existing ? 'Movimiento actualizado' : 'Movimiento guardado');
+    onClose();
+  };
+
+  const preview = useMemo(() => {
+    if (!acc || !amount) return null;
+    const n = Number(amount) || 0;
+    let bal = acc.balance;
+    if (existing && existing.account === account) bal -= (existing.type === 'income' ? existing.amount : -existing.amount);
+    const next = bal + (type === 'income' ? n : -n);
+    return { from: bal, to: next };
+  }, [acc, amount, type, existing, account]);
+
+  return (
+    <Sheet open={open} onClose={onClose} title={existing ? 'Editar movimiento' : 'Nuevo movimiento'}
+           footer={
+             <div className="flex gap-2">
+               {existing && <Btn variant="danger" onClick={() => { actions.removeTransaction(existing.id); Toast.info('Movimiento eliminado'); onClose(); }}>Eliminar</Btn>}
+               <Btn variant="ghost" onClick={onClose} className="flex-1">Cancelar</Btn>
+               <Btn variant="primary" onClick={submit} className="flex-1">Guardar</Btn>
+             </div>
+           }>
+      <div className="space-y-4 py-2">
+        <div className="grid grid-cols-2 gap-2 surface-2 p-1 rounded-2xl">
+          <button onClick={() => setType('expense')}
+                  className={`press py-2.5 rounded-xl text-[14px] font-semibold transition-all ${type === 'expense' ? '' : 'text-[var(--text-3)]'}`}
+                  style={type === 'expense' ? { background: 'var(--red-dim)', color: 'var(--red)' } : {}}>
+            Gasto
+          </button>
+          <button onClick={() => setType('income')}
+                  className={`press py-2.5 rounded-xl text-[14px] font-semibold transition-all ${type === 'income' ? '' : 'text-[var(--text-3)]'}`}
+                  style={type === 'income' ? { background: 'var(--green-dim)', color: 'var(--green)' } : {}}>
+            Ingreso
+          </button>
+        </div>
+
+        <Field label="Monto">
+          <input type="number" className="input text-2xl font-semibold" value={amount} onChange={e => setAmount(e.target.value)} placeholder="0" autoFocus />
+        </Field>
+
+        {preview && (
+          <div className="surface-2 rounded-xl p-3 flex items-center justify-between text-[13px]">
+            <span className="hint">{acc.name}</span>
+            <span className="font-medium">
+              <Money n={preview.from} compact muted /> → <Money n={preview.to} compact muted style={{ color: preview.to < 0 ? 'var(--red)' : preview.to < preview.from ? 'var(--amber)' : 'var(--green)' }} />
+            </span>
+          </div>
+        )}
+
+        <Field label="Cuenta">
+          <select className="input" value={account} onChange={e => setAccount(e.target.value)}>
+            {accs.map(a => <option key={a.id} value={a.id}>{a.name} · {fmtCRC(a.balance, { compact: true })}</option>)}
+          </select>
+        </Field>
+
+        <Field label="Categoría">
+          <select className="input" value={category} onChange={e => setCategory(e.target.value)}>
+            {(type === 'income' ? CAT_INCOME : CAT_EXPENSE).map(c => <option key={c} value={c}>{c}</option>)}
+          </select>
+        </Field>
+
+        <div className="grid grid-cols-2 gap-3">
+          <Field label="Fecha">
+            <input type="date" className="input" value={date} onChange={e => setDate(e.target.value)} />
+          </Field>
+          <Field label="Nota">
+            <input className="input" value={note} onChange={e => setNote(e.target.value)} placeholder="Opcional" />
+          </Field>
+        </div>
+      </div>
+    </Sheet>
+  );
+};
+
+const TransferForm = ({ open, onClose }) => {
+  const { state, actions } = useStore();
+  const [from, setFrom] = useState('');
+  const [to, setTo] = useState('');
+  const [amount, setAmount] = useState('');
+  const [date, setDate] = useState(today());
+  const [note, setNote] = useState('');
+  const accs = enabledAccounts(state);
+
+  useEffect(() => { if (open && !from) { setFrom(accs[0]?.id || ''); setTo(accs[1]?.id || ''); } }, [open]);
+
+  const submit = () => {
+    if (!from || !to || from === to || !amount) { Toast.error('Datos incompletos'); return; }
+    actions.addTransfer({ from, to, amount: Number(amount), date, note });
+    Toast.success('Transferencia hecha');
+    onClose(); setAmount(''); setNote('');
+  };
+
+  return (
+    <Sheet open={open} onClose={onClose} title="Transferir"
+           footer={
+             <div className="flex gap-2">
+               <Btn variant="ghost" onClick={onClose} className="flex-1">Cancelar</Btn>
+               <Btn variant="primary" onClick={submit} className="flex-1">Transferir</Btn>
+             </div>
+           }>
+      <div className="space-y-4 py-2">
+        <Field label="Monto">
+          <input type="number" className="input text-2xl font-semibold" value={amount} onChange={e => setAmount(e.target.value)} placeholder="0" autoFocus />
+        </Field>
+        <Field label="Desde">
+          <select className="input" value={from} onChange={e => setFrom(e.target.value)}>
+            {accs.map(a => <option key={a.id} value={a.id}>{a.name} · {fmtCRC(a.balance, { compact: true })}</option>)}
+          </select>
+        </Field>
+        <Field label="Hacia">
+          <select className="input" value={to} onChange={e => setTo(e.target.value)}>
+            {accs.filter(a => a.id !== from).map(a => <option key={a.id} value={a.id}>{a.name} · {fmtCRC(a.balance, { compact: true })}</option>)}
+          </select>
+        </Field>
+        <div className="grid grid-cols-2 gap-3">
+          <Field label="Fecha"><input type="date" className="input" value={date} onChange={e => setDate(e.target.value)} /></Field>
+          <Field label="Nota"><input className="input" value={note} onChange={e => setNote(e.target.value)} placeholder="Opcional" /></Field>
+        </div>
+      </div>
+    </Sheet>
+  );
+};
+
+const PersonalView = () => {
+  const { state, actions } = useStore();
+  const [tab, setTab] = useState('overview');
+  const [txOpen, setTxOpen] = useState(false);
+  const [transferOpen, setTransferOpen] = useState(false);
+  const [editing, setEditing] = useState(null);
+  const ym = monthOf(today());
+  const cf = monthlyCashflow(state, ym, 'personal');
+  const accs = accountsByOwner(state, 'personal');
+  const recent = state.transactions.filter(t => t.owner === 'personal').slice(0, 30);
+
+  const expensesByCategory = useMemo(() => {
+    const map = {};
+    txInMonth(state, ym).filter(t => t.type === 'expense' && t.owner === 'personal').forEach(t => {
+      map[t.category] = (map[t.category] || 0) + t.amount;
+    });
+    return Object.entries(map).sort((a,b) => b[1] - a[1]);
+  }, [state, ym]);
+
+  return (
+    <div className="space-y-4 pb-4">
+      <div className="flex items-center justify-between">
+        <div>
+          <div className="hint">Personal</div>
+          <div className="heading text-2xl mt-0.5">Tus cuentas</div>
+        </div>
+        <div className="flex gap-2">
+          <button onClick={() => setTransferOpen(true)} className="press surface-2 h-10 w-10 rounded-full flex items-center justify-center">
+            <Icon name="arrow-left-right" size={16} />
+          </button>
+          <button onClick={() => { setEditing(null); setTxOpen(true); }} className="press h-10 px-4 rounded-full flex items-center gap-1.5 font-semibold text-[13px]" style={{ background: 'var(--green)', color: '#04130D' }}>
+            <Icon name="plus" size={16} /> Movimiento
+          </button>
+        </div>
+      </div>
+
+      <Card className="p-5">
+        <div className="hint mb-1">Saldo personal total</div>
+        <Money n={sum(accs, a => a.balance)} className="hero-num text-3xl" />
+        <div className="grid grid-cols-3 gap-3 mt-4 pt-4 border-t" style={{ borderColor: 'var(--border)' }}>
+          <div><div className="hint" style={{ fontSize: 11 }}>Ingresos · mes</div><Money n={cf.income} compact tone="good" className="font-semibold" /></div>
+          <div><div className="hint" style={{ fontSize: 11 }}>Gastos · mes</div><Money n={cf.expense} compact tone="bad" className="font-semibold" /></div>
+          <div><div className="hint" style={{ fontSize: 11 }}>Neto</div><Money n={cf.net} compact tone="auto" className="font-semibold" /></div>
+        </div>
+      </Card>
+
+      <Tabs value={tab} onChange={setTab} items={[
+        { value: 'overview', label: 'Resumen' },
+        { value: 'tx', label: 'Movimientos' },
+        { value: 'cats', label: 'Categorías' },
+        { value: 'accounts', label: 'Cuentas' },
+      ]} />
+
+      {tab === 'overview' && (
+        <div className="space-y-3">
+          {accs.map(a => (
+            <Card key={a.id} className="p-4 flex items-center gap-3">
+              <div className="w-11 h-11 rounded-xl flex items-center justify-center flex-shrink-0" style={{ background: a.color + '22', color: a.color }}>
+                <Icon name={a.icon || 'wallet'} size={18} />
+              </div>
+              <div className="flex-1">
+                <div className="font-semibold text-[15px]">{a.name}</div>
+                <div className="hint" style={{ fontSize: 11 }}>{a.type === 'savings' ? 'Ahorros' : a.type === 'checking' ? 'Cuenta corriente' : a.type === 'wallet' ? 'Billetera' : 'Efectivo'}</div>
+              </div>
+              <Money n={a.balance} compact className="font-semibold text-[15px]" />
+            </Card>
+          ))}
+          {recent.length > 0 && (
+            <Card className="p-3">
+              <div className="px-2 pt-1 pb-2 heading text-[14px]">Recientes</div>
+              <div className="space-y-0.5">
+                {recent.slice(0, 6).map(t => (
+                  <TxRow key={t.id} tx={t} account={state.accounts[t.account]} onClick={() => { setEditing(t); setTxOpen(true); }} />
+                ))}
+              </div>
+              {recent.length > 6 && (
+                <button className="press w-full text-center py-2 text-[13px] font-semibold" style={{ color: 'var(--green)' }} onClick={() => setTab('tx')}>
+                  Ver todos →
+                </button>
+              )}
+            </Card>
+          )}
+        </div>
+      )}
+
+      {tab === 'tx' && (
+        <Card className="p-3">
+          {recent.length === 0 ? (
+            <div className="py-12 text-center hint">
+              <Icon name="receipt" size={32} className="mb-2" style={{ color: 'var(--text-4)' }} />
+              <div>Sin movimientos aún</div>
+            </div>
+          ) : (
+            <div className="space-y-0.5">
+              {recent.map(t => (
+                <TxRow key={t.id} tx={t} account={state.accounts[t.account]} onClick={() => { setEditing(t); setTxOpen(true); }} />
+              ))}
+            </div>
+          )}
+        </Card>
+      )}
+
+      {tab === 'cats' && (
+        <Card className="p-4 space-y-3">
+          <div className="heading text-[14px]">Gastos del mes por categoría</div>
+          {expensesByCategory.length === 0 ? (
+            <div className="hint text-center py-6">Sin gastos este mes</div>
+          ) : expensesByCategory.map(([cat, amt]) => (
+            <div key={cat}>
+              <div className="flex items-center justify-between mb-1.5">
+                <div className="text-[13px] font-medium">{cat}</div>
+                <Money n={amt} compact className="font-semibold text-[13px]" />
+              </div>
+              <ProgressBar value={amt} max={expensesByCategory[0][1]} tone="green" height={4} />
+            </div>
+          ))}
+        </Card>
+      )}
+
+      {tab === 'accounts' && (
+        <div className="space-y-3">
+          {accs.map(a => (
+            <Card key={a.id} className="p-4">
+              <div className="flex items-center gap-3">
+                <div className="w-11 h-11 rounded-xl flex items-center justify-center flex-shrink-0" style={{ background: a.color + '22', color: a.color }}>
+                  <Icon name={a.icon || 'wallet'} size={18} />
+                </div>
+                <div className="flex-1">
+                  <div className="font-semibold text-[15px]">{a.name}</div>
+                  <div className="hint" style={{ fontSize: 11 }}>Saldo manual editable</div>
+                </div>
+              </div>
+              <div className="mt-3 flex gap-2">
+                <input type="number" className="input flex-1" defaultValue={a.balance} onBlur={e => actions.adjustBalance(a.id, e.target.value)} />
+              </div>
+            </Card>
+          ))}
+        </div>
+      )}
+
+      <TxForm open={txOpen} onClose={() => { setTxOpen(false); setEditing(null); }} owner="personal" existing={editing} />
+      <TransferForm open={transferOpen} onClose={() => setTransferOpen(false)} />
+    </div>
+  );
+};
+
+/* ============================================================
+ * NAKIT VIEW
+ * ============================================================ */
+const ProductForm = ({ open, onClose, existing }) => {
+  const { actions } = useStore();
+  const [name, setName] = useState(existing?.name || '');
+  const [materialCost, setMC] = useState(existing?.materialCost || '');
+  const [sellPrice, setSP] = useState(existing?.sellPrice || '');
+  const [stock, setStock] = useState(existing?.stock || 0);
+  const [sku, setSku] = useState(existing?.sku || '');
+
+  useEffect(() => {
+    if (open) { setName(existing?.name || ''); setMC(existing?.materialCost || ''); setSP(existing?.sellPrice || ''); setStock(existing?.stock || 0); setSku(existing?.sku || ''); }
+  }, [open, existing]);
+
+  const margin = sellPrice > 0 ? (sellPrice - materialCost) / sellPrice : 0;
+
+  const submit = () => {
+    if (!name) { Toast.error('Falta nombre'); return; }
+    const data = { name, materialCost: Number(materialCost) || 0, sellPrice: Number(sellPrice) || 0, stock: Number(stock) || 0, sku };
+    if (existing) actions.updateProduct(existing.id, data); else actions.addProduct(data);
+    Toast.success(existing ? 'Producto actualizado' : 'Producto creado');
+    onClose();
+  };
+
+  return (
+    <Sheet open={open} onClose={onClose} title={existing ? 'Editar producto' : 'Nuevo producto'}
+           footer={
+             <div className="flex gap-2">
+               {existing && <Btn variant="danger" onClick={() => { actions.removeProduct(existing.id); Toast.info('Eliminado'); onClose(); }}>Eliminar</Btn>}
+               <Btn variant="ghost" onClick={onClose} className="flex-1">Cancelar</Btn>
+               <Btn variant="primary" onClick={submit} className="flex-1">Guardar</Btn>
+             </div>
+           }>
+      <div className="space-y-4 py-2">
+        <Field label="Nombre"><input className="input" value={name} onChange={e=>setName(e.target.value)} placeholder="Anillo plata 925" autoFocus /></Field>
+        <Field label="SKU (opcional)"><input className="input" value={sku} onChange={e=>setSku(e.target.value)} placeholder="A001" /></Field>
+        <div className="grid grid-cols-2 gap-3">
+          <Field label="Costo materiales (₡)"><input type="number" className="input" value={materialCost} onChange={e=>setMC(e.target.value)} placeholder="3500" /></Field>
+          <Field label="Precio venta (₡)"><input type="number" className="input" value={sellPrice} onChange={e=>setSP(e.target.value)} placeholder="12000" /></Field>
+        </div>
+        <Field label="Stock"><input type="number" className="input" value={stock} onChange={e=>setStock(e.target.value)} /></Field>
+        {sellPrice > 0 && (
+          <div className="surface-2 rounded-xl p-3 flex items-center justify-between text-[13px]">
+            <span className="hint">Margen</span>
+            <span className="font-semibold" style={{ color: margin >= 0.5 ? 'var(--green)' : margin >= 0.3 ? 'var(--amber)' : 'var(--red)' }}>
+              {fmtPct(margin, 0)} · {fmtCRC(sellPrice - materialCost, { compact: true })} ganancia
+            </span>
+          </div>
+        )}
+      </div>
+    </Sheet>
+  );
+};
+
+const SaleForm = ({ open, onClose }) => {
+  const { state, actions } = useStore();
+  const [productId, setProductId] = useState('');
+  const [qty, setQty] = useState(1);
+  const [unitPrice, setUnitPrice] = useState('');
+  const [account, setAccount] = useState('nakit_bn');
+  const [date, setDate] = useState(today());
+  const [ferialId, setFerialId] = useState('');
+  const [clientName, setClientName] = useState('');
+  const products = state.nakit.products;
+  const ferias = state.nakit.ferias.filter(f => !f.closed);
+
+  useEffect(() => {
+    if (open && products.length && !productId) {
+      setProductId(products[0].id);
+      setUnitPrice(products[0].sellPrice || '');
+    }
+  }, [open, products]);
+
+  const prod = products.find(p => p.id === productId);
+  const total = (Number(qty) || 0) * (Number(unitPrice) || 0);
+  const cost = (Number(qty) || 0) * (prod?.materialCost || 0);
+  const profit = total - cost;
+
+  const submit = () => {
+    if (!productId) { Toast.error('Elegí un producto'); return; }
+    actions.addSale({ productId, qty: Number(qty), unitPrice: Number(unitPrice), account, date, ferialId, clientName });
+    Toast.success(`Venta de ${fmtCRC(total, { compact: true })} registrada`);
+    onClose();
+    setQty(1); setUnitPrice(''); setClientName('');
+  };
+
+  return (
+    <Sheet open={open} onClose={onClose} title="Nueva venta"
+           footer={
+             <div className="flex gap-2">
+               <Btn variant="ghost" onClick={onClose} className="flex-1">Cancelar</Btn>
+               <Btn variant="primary" onClick={submit} className="flex-1">Registrar venta</Btn>
+             </div>
+           }>
+      <div className="space-y-4 py-2">
+        {products.length === 0 ? (
+          <div className="surface-2 rounded-xl p-4 text-center">
+            <Icon name="package-x" size={28} className="mb-2" style={{ color: 'var(--text-3)' }} />
+            <div className="hint">Creá un producto primero</div>
+          </div>
+        ) : (
+          <Fragment>
+            <Field label="Producto">
+              <select className="input" value={productId} onChange={e => { setProductId(e.target.value); const p = products.find(x=>x.id===e.target.value); if (p) setUnitPrice(p.sellPrice||''); }}>
+                {products.map(p => <option key={p.id} value={p.id}>{p.name} · {fmtCRC(p.sellPrice, { compact: true })} · stock {p.stock}</option>)}
+              </select>
+            </Field>
+            <div className="grid grid-cols-2 gap-3">
+              <Field label="Cantidad"><input type="number" className="input" value={qty} onChange={e=>setQty(e.target.value)} min="1" /></Field>
+              <Field label="Precio unitario"><input type="number" className="input" value={unitPrice} onChange={e=>setUnitPrice(e.target.value)} /></Field>
+            </div>
+            <div className="surface-2 rounded-xl p-3 space-y-1.5 text-[13px]">
+              <div className="flex justify-between"><span className="hint">Total</span><Money n={total} compact className="font-semibold" /></div>
+              <div className="flex justify-between"><span className="hint">Costo materiales</span><Money n={-cost} compact muted /></div>
+              <div className="flex justify-between pt-1 border-t" style={{ borderColor: 'var(--border)' }}>
+                <span className="hint">Ganancia</span>
+                <Money n={profit} compact className="font-semibold" tone="auto" />
+              </div>
+            </div>
+            <Field label="Cuenta destino">
+              <select className="input" value={account} onChange={e=>setAccount(e.target.value)}>
+                {accountsByOwner(state, 'nakit').map(a => <option key={a.id} value={a.id}>{a.name}</option>)}
+              </select>
+            </Field>
+            <div className="grid grid-cols-2 gap-3">
+              <Field label="Fecha"><input type="date" className="input" value={date} onChange={e=>setDate(e.target.value)} /></Field>
+              <Field label="Feria (opcional)">
+                <select className="input" value={ferialId} onChange={e=>setFerialId(e.target.value)}>
+                  <option value="">Sin feria</option>
+                  {ferias.map(f => <option key={f.id} value={f.id}>{f.name}</option>)}
+                </select>
+              </Field>
+            </div>
+            <Field label="Cliente (opcional)"><input className="input" value={clientName} onChange={e=>setClientName(e.target.value)} placeholder="Nombre" /></Field>
+          </Fragment>
+        )}
+      </div>
+    </Sheet>
+  );
+};
+
+const FeriaForm = ({ open, onClose }) => {
+  const { actions } = useStore();
+  const [name, setName] = useState('');
+  const [startDate, setSD] = useState(today());
+  const [endDate, setED] = useState(today());
+  const [location, setLocation] = useState('');
+  const [costStand, setCS] = useState('');
+
+  const submit = () => {
+    if (!name) return Toast.error('Falta nombre');
+    actions.addFeria({ name, startDate, endDate, location, costStand: Number(costStand) || 0, closed: false });
+    Toast.success('Feria creada');
+    onClose();
+    setName(''); setLocation(''); setCS('');
+  };
+
+  return (
+    <Sheet open={open} onClose={onClose} title="Nueva feria"
+           footer={<div className="flex gap-2"><Btn variant="ghost" onClick={onClose} className="flex-1">Cancelar</Btn><Btn variant="primary" onClick={submit} className="flex-1">Crear</Btn></div>}>
+      <div className="space-y-4 py-2">
+        <Field label="Nombre"><input className="input" value={name} onChange={e=>setName(e.target.value)} placeholder="Feria CCU mayo" autoFocus /></Field>
+        <Field label="Lugar"><input className="input" value={location} onChange={e=>setLocation(e.target.value)} placeholder="CCU, San Pedro" /></Field>
+        <div className="grid grid-cols-2 gap-3">
+          <Field label="Desde"><input type="date" className="input" value={startDate} onChange={e=>setSD(e.target.value)} /></Field>
+          <Field label="Hasta"><input type="date" className="input" value={endDate} onChange={e=>setED(e.target.value)} /></Field>
+        </div>
+        <Field label="Costo del stand (₡)"><input type="number" className="input" value={costStand} onChange={e=>setCS(e.target.value)} placeholder="25000" /></Field>
+      </div>
+    </Sheet>
+  );
+};
+
+const NakitView = () => {
+  const { state, actions } = useStore();
+  const [tab, setTab] = useState('overview');
+  const [productOpen, setProductOpen] = useState(false);
+  const [saleOpen, setSaleOpen] = useState(false);
+  const [feriaOpen, setFeriaOpen] = useState(false);
+  const [editingProduct, setEditingProduct] = useState(null);
+  const ym = monthOf(today());
+  const pl = nakitPL(state, ym);
+  const accs = accountsByOwner(state, 'nakit');
+  const recentSales = state.nakit.sales.slice(0, 10);
+  const products = state.nakit.products;
+  const ferias = state.nakit.ferias;
+
+  const breakEven = useMemo(() => {
+    const opex = pl.opex;
+    const avgMargin = products.length ? avg(products, p => p.sellPrice > 0 ? (p.sellPrice - p.materialCost) / p.sellPrice : 0) : 0.5;
+    if (avgMargin <= 0) return 0;
+    return opex / avgMargin;
+  }, [pl, products]);
+
+  return (
+    <div className="space-y-4 pb-4">
+      <div className="flex items-center justify-between">
+        <div>
+          <div className="hint">Empresa</div>
+          <div className="heading text-2xl mt-0.5 flex items-center gap-2"><span style={{ color: 'var(--green-2)' }}>Nakit</span></div>
+        </div>
+        <button onClick={() => setSaleOpen(true)} className="press h-10 px-4 rounded-full flex items-center gap-1.5 font-semibold text-[13px]" style={{ background: 'var(--green-2)', color: '#04130D' }}>
+          <Icon name="plus" size={16} /> Venta
+        </button>
+      </div>
+
+      {/* P&L hero */}
+      <Card className="p-5 relative overflow-hidden">
+        <div className="absolute inset-0 gradient-mesh opacity-50 pointer-events-none" />
+        <div className="relative">
+          <div className="hint mb-1">Utilidad del mes</div>
+          <Money n={pl.profit} className="hero-num text-4xl" tone="auto" />
+          <div className="hint mt-1">Margen {fmtPct(pl.margin, 0)} · {pl.sales} {pl.sales === 1 ? 'venta' : 'ventas'}</div>
+          <div className="grid grid-cols-3 gap-3 mt-4 pt-4 border-t" style={{ borderColor: 'var(--border)' }}>
+            <div><div className="hint" style={{ fontSize: 11 }}>Ventas</div><Money n={pl.revenue} compact tone="good" className="font-semibold" /></div>
+            <div><div className="hint" style={{ fontSize: 11 }}>Materiales</div><Money n={-pl.cogs} compact tone="bad" className="font-semibold" /></div>
+            <div><div className="hint" style={{ fontSize: 11 }}>Gastos op.</div><Money n={-pl.opex} compact tone="bad" className="font-semibold" /></div>
+          </div>
+        </div>
+      </Card>
+
+      <Tabs value={tab} onChange={setTab} items={[
+        { value: 'overview', label: 'Resumen' },
+        { value: 'sales', label: 'Ventas' },
+        { value: 'products', label: 'Productos' },
+        { value: 'ferias', label: 'Ferias' },
+      ]} />
+
+      {tab === 'overview' && (
+        <div className="space-y-3">
+          {breakEven > 0 && (
+            <Card className="p-4">
+              <div className="flex items-center gap-2 mb-1">
+                <Icon name="scale" size={14} style={{ color: 'var(--gold)' }} />
+                <div className="hint">Punto de equilibrio mensual</div>
+              </div>
+              <Money n={breakEven} compact className="hero-num text-xl" tone="gold" />
+              <div className="hint mt-1" style={{ fontSize: 11 }}>Lo que necesitás vender para cubrir gastos op.</div>
+            </Card>
+          )}
+          <Card className="p-4">
+            <div className="heading text-[14px] mb-2">Cuentas Nakit</div>
+            {accs.map(a => (
+              <div key={a.id} className="flex items-center justify-between py-2">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-8 h-8 rounded-lg flex items-center justify-center" style={{ background: a.color + '22', color: a.color }}>
+                    <Icon name={a.icon} size={14} />
+                  </div>
+                  <span className="text-[13px] font-medium">{a.name}</span>
+                </div>
+                <Money n={a.balance} compact className="font-semibold text-[14px]" />
+              </div>
+            ))}
+          </Card>
+          {recentSales.length > 0 && (
+            <Card className="p-3">
+              <div className="px-2 pt-1 pb-2 heading text-[14px]">Ventas recientes</div>
+              {recentSales.map(s => {
+                const p = products.find(p => p.id === s.productId);
+                return (
+                  <div key={s.id} className="flex items-center gap-3 p-2.5 rounded-xl hover:bg-[var(--surface-2)]">
+                    <div className="w-9 h-9 rounded-lg flex items-center justify-center" style={{ background: 'var(--green-dim)', color: 'var(--green)' }}>
+                      <Icon name="gem" size={14} />
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <div className="font-medium text-[14px] truncate">{p?.name || 'Producto'} ×{s.qty}</div>
+                      <div className="hint" style={{ fontSize: 11 }}>{fmtDate(s.date)}{s.clientName ? ` · ${s.clientName}` : ''}</div>
+                    </div>
+                    <Money n={s.qty * s.unitPrice} compact className="font-semibold" tone="good" />
+                  </div>
+                );
+              })}
+            </Card>
+          )}
+        </div>
+      )}
+
+      {tab === 'sales' && (
+        <Card className="p-3">
+          {state.nakit.sales.length === 0 ? (
+            <div className="py-12 text-center hint">
+              <Icon name="gem" size={32} className="mb-2" style={{ color: 'var(--text-4)' }} />
+              <div>Sin ventas aún</div>
+              <Btn variant="primary" size="sm" className="mt-3" onClick={() => setSaleOpen(true)}>Registrar venta</Btn>
+            </div>
+          ) : state.nakit.sales.map(s => {
+            const p = products.find(p => p.id === s.productId);
+            return (
+              <div key={s.id} className="flex items-center gap-3 p-3 rounded-xl hover:bg-[var(--surface-2)]">
+                <div className="w-10 h-10 rounded-lg flex items-center justify-center" style={{ background: 'var(--green-dim)', color: 'var(--green)' }}>
+                  <Icon name="gem" size={16} />
+                </div>
+                <div className="flex-1 min-w-0">
+                  <div className="font-medium text-[14px] truncate">{p?.name || 'Producto'} ×{s.qty}</div>
+                  <div className="hint truncate" style={{ fontSize: 11 }}>{fmtDate(s.date)}{s.clientName ? ` · ${s.clientName}` : ''}</div>
+                </div>
+                <Money n={s.qty * s.unitPrice} compact className="font-semibold" tone="good" />
+              </div>
+            );
+          })}
+        </Card>
+      )}
+
+      {tab === 'products' && (
+        <div className="space-y-3">
+          <Btn variant="ghost" className="w-full" leadingIcon="plus" onClick={() => { setEditingProduct(null); setProductOpen(true); }}>Agregar producto</Btn>
+          {products.length === 0 ? (
+            <Card className="p-8 text-center">
+              <Icon name="package" size={32} className="mb-2" style={{ color: 'var(--text-4)' }} />
+              <div className="hint">Sin productos. Creá el primero arriba.</div>
+            </Card>
+          ) : products.map(p => {
+            const margin = p.sellPrice > 0 ? (p.sellPrice - p.materialCost) / p.sellPrice : 0;
+            return (
+              <Card key={p.id} className="p-4 card-press" onClick={() => { setEditingProduct(p); setProductOpen(true); }}>
+                <div className="flex items-start justify-between">
+                  <div>
+                    <div className="font-semibold text-[15px]">{p.name}</div>
+                    {p.sku && <div className="hint" style={{ fontSize: 11 }}>SKU {p.sku}</div>}
+                  </div>
+                  <span className="chip" style={{ background: margin >= 0.5 ? 'var(--green-dim)' : margin >= 0.3 ? 'var(--amber-dim)' : 'var(--red-dim)', color: margin >= 0.5 ? 'var(--green)' : margin >= 0.3 ? 'var(--amber)' : 'var(--red)' }}>
+                    {fmtPct(margin, 0)} margen
+                  </span>
+                </div>
+                <div className="grid grid-cols-3 gap-2 mt-3">
+                  <div><div className="hint" style={{ fontSize: 10 }}>Costo</div><Money n={p.materialCost} compact className="text-[13px] font-medium" /></div>
+                  <div><div className="hint" style={{ fontSize: 10 }}>Precio</div><Money n={p.sellPrice} compact className="text-[13px] font-medium" /></div>
+                  <div><div className="hint" style={{ fontSize: 10 }}>Stock</div><span className="text-[13px] font-medium">{p.stock || 0}</span></div>
+                </div>
+              </Card>
+            );
+          })}
+        </div>
+      )}
+
+      {tab === 'ferias' && (
+        <div className="space-y-3">
+          <Btn variant="ghost" className="w-full" leadingIcon="plus" onClick={() => setFeriaOpen(true)}>Nueva feria</Btn>
+          {ferias.length === 0 ? (
+            <Card className="p-8 text-center">
+              <Icon name="tent" size={32} className="mb-2" style={{ color: 'var(--text-4)' }} />
+              <div className="hint">Sin ferias registradas</div>
+            </Card>
+          ) : ferias.map(f => {
+            const fSales = state.nakit.sales.filter(s => s.ferialId === f.id);
+            const revenue = sum(fSales, s => s.qty * s.unitPrice);
+            const cogs = sum(fSales, s => { const p = products.find(p => p.id === s.productId); return p ? s.qty * (p.materialCost||0) : 0; });
+            const profit = revenue - cogs - (f.costStand || 0);
+            return (
+              <Card key={f.id} className="p-4">
+                <div className="flex items-start justify-between">
+                  <div>
+                    <div className="font-semibold text-[15px]">{f.name}</div>
+                    <div className="hint" style={{ fontSize: 11 }}>{f.location || '—'} · {fmtDate(f.startDate)}–{fmtDate(f.endDate)}</div>
+                  </div>
+                  {f.closed && <span className="chip">Cerrada</span>}
+                </div>
+                <div className="grid grid-cols-3 gap-2 mt-3 pt-3 border-t" style={{ borderColor: 'var(--border)' }}>
+                  <div><div className="hint" style={{ fontSize: 10 }}>Ventas</div><Money n={revenue} compact tone="good" className="text-[13px] font-semibold" /></div>
+                  <div><div className="hint" style={{ fontSize: 10 }}>Stand</div><Money n={-(f.costStand||0)} compact muted className="text-[13px]" /></div>
+                  <div><div className="hint" style={{ fontSize: 10 }}>Neto</div><Money n={profit} compact tone="auto" className="text-[13px] font-semibold" /></div>
+                </div>
+                {!f.closed && (
+                  <Btn variant="ghost" size="sm" className="w-full mt-3" onClick={() => actions.updateFeria(f.id, { closed: true })}>Cerrar feria</Btn>
+                )}
+              </Card>
+            );
+          })}
+        </div>
+      )}
+
+      <ProductForm open={productOpen} onClose={() => { setProductOpen(false); setEditingProduct(null); }} existing={editingProduct} />
+      <SaleForm open={saleOpen} onClose={() => setSaleOpen(false)} />
+      <FeriaForm open={feriaOpen} onClose={() => setFeriaOpen(false)} />
+    </div>
+  );
+};
+
+/* ============================================================
+ * INVESTMENTS
+ * ============================================================ */
+const INV_TYPES = [
+  { value: 'etf', label: 'ETF', icon: 'globe' },
+  { value: 'stock', label: 'Acción', icon: 'bar-chart-3' },
+  { value: 'bond', label: 'Bono', icon: 'landmark' },
+  { value: 'crypto', label: 'Crypto', icon: 'bitcoin' },
+  { value: 'realestate', label: 'Bien raíz', icon: 'home' },
+  { value: 'savings', label: 'Plazo fijo', icon: 'lock' },
+  { value: 'other', label: 'Otro', icon: 'circle' },
+];
+
+const InvestmentForm = ({ open, onClose, existing }) => {
+  const { actions } = useStore();
+  const [name, setName] = useState(existing?.name || '');
+  const [ticker, setTicker] = useState(existing?.ticker || '');
+  const [type, setType] = useState(existing?.type || 'etf');
+  const [qty, setQty] = useState(existing?.qty || '');
+  const [costBasis, setCB] = useState(existing?.costBasis || '');
+  const [lastPrice, setLP] = useState(existing?.lastPrice || '');
+  const [currency, setCurrency] = useState(existing?.currency || 'CRC');
+
+  useEffect(() => {
+    if (open) {
+      setName(existing?.name || ''); setTicker(existing?.ticker || ''); setType(existing?.type || 'etf');
+      setQty(existing?.qty || ''); setCB(existing?.costBasis || ''); setLP(existing?.lastPrice || ''); setCurrency(existing?.currency || 'CRC');
+    }
+  }, [open, existing]);
+
+  const submit = () => {
+    if (!name) return Toast.error('Falta nombre');
+    const data = { name, ticker, type, qty: Number(qty)||0, costBasis: Number(costBasis)||0, lastPrice: Number(lastPrice)||0, currency };
+    if (existing) actions.updateInvestment(existing.id, data); else actions.addInvestment(data);
+    Toast.success(existing ? 'Inversión actualizada' : 'Inversión agregada');
+    onClose();
+  };
+
+  return (
+    <Sheet open={open} onClose={onClose} title={existing ? 'Editar inversión' : 'Nueva inversión'}
+           footer={
+             <div className="flex gap-2">
+               {existing && <Btn variant="danger" onClick={() => { actions.removeInvestment(existing.id); Toast.info('Eliminada'); onClose(); }}>Eliminar</Btn>}
+               <Btn variant="ghost" onClick={onClose} className="flex-1">Cancelar</Btn>
+               <Btn variant="primary" onClick={submit} className="flex-1">Guardar</Btn>
+             </div>
+           }>
+      <div className="space-y-4 py-2">
+        <Field label="Nombre"><input className="input" value={name} onChange={e=>setName(e.target.value)} placeholder="Vanguard FTSE All-World" autoFocus /></Field>
+        <div className="grid grid-cols-2 gap-3">
+          <Field label="Símbolo"><input className="input" value={ticker} onChange={e=>setTicker(e.target.value)} placeholder="VWCE" /></Field>
+          <Field label="Tipo">
+            <select className="input" value={type} onChange={e=>setType(e.target.value)}>
+              {INV_TYPES.map(t => <option key={t.value} value={t.value}>{t.label}</option>)}
+            </select>
+          </Field>
+        </div>
+        <div className="grid grid-cols-2 gap-3">
+          <Field label="Cantidad"><input type="number" step="0.0001" className="input" value={qty} onChange={e=>setQty(e.target.value)} /></Field>
+          <Field label="Moneda">
+            <select className="input" value={currency} onChange={e=>setCurrency(e.target.value)}>
+              <option value="CRC">₡ CRC</option><option value="USD">$ USD</option><option value="EUR">€ EUR</option>
+            </select>
+          </Field>
+        </div>
+        <div className="grid grid-cols-2 gap-3">
+          <Field label="Precio promedio compra"><input type="number" className="input" value={costBasis} onChange={e=>setCB(e.target.value)} /></Field>
+          <Field label="Precio actual"><input type="number" className="input" value={lastPrice} onChange={e=>setLP(e.target.value)} /></Field>
+        </div>
+      </div>
+    </Sheet>
+  );
+};
+
+const CompoundCalc = () => {
+  const [initial, setInitial] = useState(100000);
+  const [monthly, setMonthly] = useState(50000);
+  const [years, setYears] = useState(20);
+  const [rate, setRate] = useState(0.08);
+  const result = useMemo(() => compound({ initial, monthly, years, rate }), [initial, monthly, years, rate]);
+
+  return (
+    <Card className="p-5">
+      <div className="flex items-center gap-2 mb-3">
+        <Icon name="zap" size={16} style={{ color: 'var(--gold)' }} />
+        <div className="heading text-[15px]">Calculadora de interés compuesto</div>
+      </div>
+      <div className="space-y-3">
+        <Field label={`Inversión inicial: ${fmtCRC(initial, { compact: true })}`}>
+          <input type="range" min="0" max="20000000" step="50000" value={initial} onChange={e=>setInitial(Number(e.target.value))} className="w-full accent-[var(--green)]" />
+        </Field>
+        <Field label={`Aporte mensual: ${fmtCRC(monthly, { compact: true })}`}>
+          <input type="range" min="0" max="2000000" step="10000" value={monthly} onChange={e=>setMonthly(Number(e.target.value))} className="w-full accent-[var(--green)]" />
+        </Field>
+        <Field label={`Plazo: ${years} años`}>
+          <input type="range" min="1" max="50" step="1" value={years} onChange={e=>setYears(Number(e.target.value))} className="w-full accent-[var(--green)]" />
+        </Field>
+        <Field label={`Rendimiento anual: ${(rate*100).toFixed(1)}%`}>
+          <input type="range" min="0" max="0.15" step="0.005" value={rate} onChange={e=>setRate(Number(e.target.value))} className="w-full accent-[var(--green)]" />
+        </Field>
+      </div>
+      <div className="mt-4 surface-2 rounded-2xl p-4">
+        <div className="hint mb-1">En {years} años tendrías</div>
+        <Money n={result.future} className="hero-num text-3xl" tone="gold" />
+        <div className="grid grid-cols-2 gap-3 mt-3 pt-3 border-t" style={{ borderColor: 'var(--border)' }}>
+          <div>
+            <div className="hint" style={{ fontSize: 11 }}>Aportaste</div>
+            <Money n={result.contributed} compact className="font-semibold" />
+          </div>
+          <div>
+            <div className="hint" style={{ fontSize: 11 }}>Ganancia</div>
+            <Money n={result.gains} compact className="font-semibold" tone="good" />
+          </div>
+        </div>
+      </div>
+      <div className="hint mt-3" style={{ fontSize: 11, lineHeight: 1.5 }}>
+        Supuestos: rendimiento constante, sin impuestos. La realidad varía. Histórico S&P 500: ~10% nominal, ~7% real.
+      </div>
+    </Card>
+  );
+};
+
+const AnalysisCard = ({ analysis, age }) => {
+  const a = analysis;
+  const rec = recommendedAllocation(age);
+  const projection = compound({ initial: a.invertibleLumpSum, monthly: a.dcaSuggested, years: 20, rate: 0.07 });
+
+  const statusConfig = {
+    fix_emergency: { tone: 'warn', color: 'var(--amber)', icon: 'shield-alert', title: 'Primero el colchón', cta: 'Antes de invertir, completá tu fondo de emergencia.' },
+    ready: { tone: 'good', color: 'var(--green)', icon: 'rocket', title: 'Listo para invertir', cta: 'Tu colchón está cubierto. Hora de poner la plata a trabajar.' },
+    low_cash: { tone: 'info', color: 'var(--blue)', icon: 'piggy-bank', title: 'Construí ahorro primero', cta: 'Apuntá a generar excedente mensual antes de invertir grandes lump sums.' },
+  };
+  const cfg = statusConfig[a.status];
+
+  return (
+    <Card className="p-5 relative overflow-hidden">
+      <div className="absolute inset-0 pointer-events-none" style={{ background: `radial-gradient(at 100% 0%, ${cfg.color}22, transparent 60%)` }} />
+      <div className="relative">
+        <div className="flex items-center gap-2 mb-3">
+          <div className="w-9 h-9 rounded-xl flex items-center justify-center" style={{ background: cfg.color + '22', color: cfg.color }}>
+            <Icon name={cfg.icon} size={16} />
+          </div>
+          <div>
+            <div className="heading text-[15px]">{cfg.title}</div>
+            <div className="hint" style={{ fontSize: 11 }}>Análisis personalizado</div>
+          </div>
+        </div>
+
+        <div className="hint mb-3" style={{ lineHeight: 1.5 }}>{cfg.cta}</div>
+
+        {a.status === 'fix_emergency' ? (
+          <div className="surface-2 rounded-xl p-4 space-y-2">
+            <div className="flex items-center justify-between">
+              <span className="hint">Te faltan</span>
+              <Money n={a.emergencyMissing} compact className="font-semibold text-lg" tone="gold" />
+            </div>
+            <ProgressBar value={a.ef} max={a.et} tone="gold" height={6} />
+            <div className="flex justify-between text-[12px]">
+              <span className="hint"><Money n={a.ef} compact muted /> de <Money n={a.et} compact muted /></span>
+              <span className="hint">{fmtPct(a.et > 0 ? a.ef / a.et : 0, 0)}</span>
+            </div>
+            <div className="hint mt-2" style={{ fontSize: 11, lineHeight: 1.5 }}>
+              Pasá <Money n={Math.min(a.invertibleLumpSum + a.emergencyMissing, a.emergencyMissing)} compact muted /> a tu cuenta de ahorros. No la toqués. Vendrá un día que la vas a necesitar.
+            </div>
+          </div>
+        ) : (
+          <Fragment>
+            <div className="grid grid-cols-2 gap-2.5 mb-3">
+              <div className="surface-2 rounded-xl p-3.5">
+                <div className="hint mb-1" style={{ fontSize: 11 }}>Invertible AHORA</div>
+                <Money n={a.invertibleLumpSum} compact className="hero-num text-xl" tone="gold" />
+                <div className="hint mt-1" style={{ fontSize: 10, lineHeight: 1.4 }}>Sobra después del colchón + 1 mes buffer</div>
+              </div>
+              <div className="surface-2 rounded-xl p-3.5">
+                <div className="hint mb-1" style={{ fontSize: 11 }}>DCA mensual</div>
+                <Money n={a.dcaSuggested} compact className="hero-num text-xl" tone="good" />
+                <div className="hint mt-1" style={{ fontSize: 10, lineHeight: 1.4 }}>70% del excedente promedio 3M</div>
+              </div>
+            </div>
+            <div className="surface-2 rounded-xl p-3.5" style={{ background: 'linear-gradient(135deg, var(--gold-dim) 0%, transparent 100%)', border: '1px solid var(--gold-dim)' }}>
+              <div className="flex items-center gap-2 mb-1">
+                <Icon name="zap" size={13} style={{ color: 'var(--gold)' }} />
+                <div className="hint" style={{ fontSize: 11, color: 'var(--gold)', fontWeight: 600 }}>Proyección a 20 años · 7% real</div>
+              </div>
+              <Money n={projection.future} className="hero-num text-2xl" tone="gold" />
+              <div className="hint mt-1" style={{ fontSize: 11 }}>
+                Aportarías <Money n={projection.contributed} compact muted /> · ganarías <Money n={projection.gains} compact muted />
+              </div>
+            </div>
+          </Fragment>
+        )}
+
+        <div className="mt-3 grid grid-cols-3 gap-2 text-center">
+          <div>
+            <div className="hint" style={{ fontSize: 10 }}>Cash personal</div>
+            <Money n={a.cashPersonal} compact className="text-[12px] font-semibold" />
+          </div>
+          <div>
+            <div className="hint" style={{ fontSize: 10 }}>Reserva</div>
+            <Money n={a.reserve} compact className="text-[12px] font-semibold" muted />
+          </div>
+          <div>
+            <div className="hint" style={{ fontSize: 10 }}>Excedente/mes</div>
+            <Money n={a.monthlySurplus} compact className="text-[12px] font-semibold" tone="good" />
+          </div>
+        </div>
+      </div>
+    </Card>
+  );
+};
+
+const RecommendationsCard = ({ age }) => {
+  const rec = recommendedAllocation(age);
+  const items = [
+    { key: 'equity', pct: rec.equity, data: INVESTMENT_RECS.equity },
+    { key: 'bonds', pct: rec.bonds, data: INVESTMENT_RECS.bonds },
+    { key: 'speculative', pct: rec.speculative, data: INVESTMENT_RECS.speculative },
+  ];
+  const [expanded, setExpanded] = useState('equity');
+
+  return (
+    <Card className="p-5">
+      <div className="flex items-center justify-between mb-1">
+        <div className="heading text-[15px]">Recomendación para vos</div>
+        <span className="chip">{age} años</span>
+      </div>
+      <div className="hint mb-4" style={{ lineHeight: 1.5 }}>
+        Asignación construida con la regla 110−edad. Mientras más joven, más renta variable.
+      </div>
+
+      <div className="flex h-2.5 rounded-full overflow-hidden mb-4">
+        {items.map(it => (
+          <div key={it.key} style={{ width: `${it.pct * 100}%`, background: it.data.color }} />
+        ))}
+      </div>
+
+      <div className="space-y-2.5">
+        {items.map(it => {
+          const isOpen = expanded === it.key;
+          return (
+            <div key={it.key} className="surface-2 rounded-xl overflow-hidden">
+              <button onClick={() => setExpanded(isOpen ? null : it.key)}
+                      className="press w-full p-3.5 flex items-center gap-3 text-left">
+                <div className="w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0" style={{ background: it.data.color + '22', color: it.data.color }}>
+                  <Icon name={it.data.icon} size={16} />
+                </div>
+                <div className="flex-1 min-w-0">
+                  <div className="font-semibold text-[14px]">{it.data.name}</div>
+                  <div className="hint" style={{ fontSize: 11 }}>{fmtPct(it.pct, 0)} del portafolio</div>
+                </div>
+                <Icon name={isOpen ? 'chevron-up' : 'chevron-down'} size={16} style={{ color: 'var(--text-3)' }} />
+              </button>
+              {isOpen && (
+                <div className="px-3.5 pb-4 pt-1 space-y-3" style={{ animation: 'slideUp .2s var(--ease-out)' }}>
+                  <div className="hint" style={{ fontSize: 12, lineHeight: 1.55, fontStyle: 'italic' }}>
+                    {it.data.rationale}
+                  </div>
+                  {it.data.products.map(p => (
+                    <div key={p.ticker} className="rounded-lg p-3" style={{ background: 'var(--bg)', border: '1px solid var(--border)' }}>
+                      <div className="flex items-center justify-between mb-1.5">
+                        <div className="flex items-center gap-2">
+                          <span className="font-mono font-bold text-[13px]" style={{ color: it.data.color }}>{p.ticker}</span>
+                          <span className="font-semibold text-[13px]">{p.name}</span>
+                        </div>
+                      </div>
+                      <div className="text-[12px] mb-2" style={{ color: 'var(--text-2)', lineHeight: 1.5 }}>{p.detail}</div>
+                      <div className="flex items-center gap-1.5 text-[11px]" style={{ color: 'var(--text-3)' }}>
+                        <Icon name="map-pin" size={11} />
+                        <span>{p.where}</span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          );
+        })}
+      </div>
+    </Card>
+  );
+};
+
+const BrokersCard = () => {
+  const groups = [
+    { label: 'Costa Rica', flag: 'CR', items: BROKERS_CR.filter(b => b.flag === 'CR') },
+    { label: 'Internacionales', flag: 'INTL', items: BROKERS_CR.filter(b => b.flag === 'INTL') },
+    { label: 'Crypto', flag: 'CRYPTO', items: BROKERS_CR.filter(b => b.flag === 'CRYPTO') },
+  ];
+  return (
+    <Card className="p-5">
+      <div className="flex items-center gap-2 mb-1">
+        <Icon name="map-pin" size={16} style={{ color: 'var(--blue)' }} />
+        <div className="heading text-[15px]">Dónde abrir cuenta</div>
+      </div>
+      <div className="hint mb-4" style={{ lineHeight: 1.5 }}>
+        Opciones reales desde Costa Rica. Cada broker hace una cosa mejor que las demás.
+      </div>
+      <div className="space-y-4">
+        {groups.map(g => (
+          <div key={g.label}>
+            <div className="flex items-center gap-2 mb-2">
+              <span className="chip" style={{ background: g.flag === 'CR' ? 'var(--green-dim)' : g.flag === 'INTL' ? 'var(--blue-dim)' : 'var(--gold-dim)', color: g.flag === 'CR' ? 'var(--green)' : g.flag === 'INTL' ? 'var(--blue)' : 'var(--gold)' }}>{g.label}</span>
+            </div>
+            <div className="space-y-2">
+              {g.items.map(b => (
+                <div key={b.name} className="surface-2 rounded-xl p-3.5">
+                  <div className="flex items-baseline justify-between mb-1">
+                    <div className="font-semibold text-[14px]">{b.name}</div>
+                    <div className="hint font-mono" style={{ fontSize: 11 }}>{b.url}</div>
+                  </div>
+                  <div className="hint mb-2" style={{ fontSize: 11 }}>{b.type}</div>
+                  <div className="text-[12px] mb-2" style={{ color: 'var(--text-2)', lineHeight: 1.5 }}>{b.desc}</div>
+                  <div className="flex items-center gap-1.5">
+                    <span className="chip chip-green" style={{ fontSize: 10 }}>
+                      <Icon name="check" size={10} /> {b.best}
+                    </span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+      <div className="mt-4 surface-2 rounded-xl p-3 flex items-start gap-2" style={{ borderLeft: '3px solid var(--amber)' }}>
+        <Icon name="info" size={14} style={{ color: 'var(--amber)', marginTop: 2, flexShrink: 0 }} />
+        <div className="text-[11px]" style={{ color: 'var(--text-2)', lineHeight: 1.55 }}>
+          Esta es información educativa, no consejo financiero personalizado. Verificá comisiones, tributación e idoneidad antes de invertir. En CR las ganancias de capital están sujetas a renta.
+        </div>
+      </div>
+    </Card>
+  );
+};
+
+const InvestmentsView = () => {
+  const { state } = useStore();
+  const [open, setOpen] = useState(false);
+  const [editing, setEditing] = useState(null);
+  const pv = portfolioValue(state);
+  const pc = portfolioCost(state);
+  const pl = pv - pc;
+  const plPct = pc ? pl / pc : 0;
+  const alloc = portfolioAllocation(state);
+
+  const age = state.profile.birthYear ? (new Date().getFullYear() - state.profile.birthYear) : 25;
+  const recommendedEquity = Math.max(0.2, (110 - age) / 100);
+  const analysis = useMemo(() => investmentAnalysis(state), [state]);
+
+  return (
+    <div className="space-y-4 pb-4">
+      <div className="flex items-center justify-between">
+        <div>
+          <div className="hint">Inversiones</div>
+          <div className="heading text-2xl mt-0.5">Portafolio</div>
+        </div>
+        <button onClick={() => { setEditing(null); setOpen(true); }} className="press h-10 px-4 rounded-full flex items-center gap-1.5 font-semibold text-[13px]" style={{ background: 'var(--gold)', color: '#1A0F05' }}>
+          <Icon name="plus" size={16} /> Activo
+        </button>
+      </div>
+
+      <Card className="p-5 relative overflow-hidden">
+        <div className="absolute inset-0 gradient-mesh opacity-50 pointer-events-none" />
+        <div className="relative">
+          <div className="hint mb-1">Valor total</div>
+          <Money n={pv} className="hero-num text-4xl" tone="gold" />
+          <div className="mt-1.5 flex items-center gap-2 text-[13px]">
+            <span className={pl >= 0 ? 'text-[var(--green)]' : 'text-[var(--red)]'}>
+              {pl >= 0 ? '+' : ''}<Money n={pl} compact muted /> ({plPct >= 0 ? '+' : ''}{fmtPct(plPct, 1)})
+            </span>
+            <span className="hint">desde aporte</span>
+          </div>
+        </div>
+      </Card>
+
+      {state.investments.length > 0 && (
+        <Card className="p-5">
+          <div className="heading text-[14px] mb-3">Asignación</div>
+          <div className="flex h-6 rounded-full overflow-hidden mb-3">
+            {Object.entries(alloc).map(([type, val]) => {
+              const tcfg = INV_TYPES.find(t => t.value === type);
+              const colors = { etf: 'var(--green)', stock: 'var(--blue)', bond: 'var(--violet)', crypto: 'var(--gold)', realestate: 'var(--amber)', savings: 'var(--text-3)', other: 'var(--text-2)' };
+              return <div key={type} style={{ width: `${val/pv*100}%`, background: colors[type] || 'var(--text-3)' }} title={tcfg?.label} />;
+            })}
+          </div>
+          <div className="space-y-1.5">
+            {Object.entries(alloc).map(([type, val]) => {
+              const tcfg = INV_TYPES.find(t => t.value === type);
+              const colors = { etf: 'var(--green)', stock: 'var(--blue)', bond: 'var(--violet)', crypto: 'var(--gold)', realestate: 'var(--amber)', savings: 'var(--text-3)', other: 'var(--text-2)' };
+              return (
+                <div key={type} className="flex items-center justify-between text-[13px]">
+                  <div className="flex items-center gap-2">
+                    <div className="w-2 h-2 rounded-full" style={{ background: colors[type] }} />
+                    <span>{tcfg?.label || type}</span>
+                  </div>
+                  <span className="hint">{fmtPct(val/pv, 0)} · <Money n={val} compact muted /></span>
+                </div>
+              );
+            })}
+          </div>
+        </Card>
+      )}
+
+      <AnalysisCard analysis={analysis} age={age} />
+
+      <RecommendationsCard age={age} />
+
+      <BrokersCard />
+
+      {state.investments.length === 0 ? (
+        <Card className="p-8 text-center">
+          <Icon name="trending-up" size={32} className="mb-2" style={{ color: 'var(--text-4)' }} />
+          <div className="hint mb-3">Sin inversiones todavía. Empezá con un ETF mundial y aportes mensuales.</div>
+          <Btn variant="primary" size="sm" onClick={() => setOpen(true)}>Registrar primera inversión</Btn>
+        </Card>
+      ) : (
+        <div className="space-y-2">
+          {state.investments.map(inv => {
+            const value = inv.qty * (inv.lastPrice || inv.costBasis);
+            const cost = inv.qty * inv.costBasis;
+            const gain = value - cost;
+            const tcfg = INV_TYPES.find(t => t.value === inv.type);
+            return (
+              <Card key={inv.id} className="p-4 card-press" onClick={() => { setEditing(inv); setOpen(true); }}>
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-xl flex items-center justify-center" style={{ background: 'var(--surface-3)' }}>
+                    <Icon name={tcfg?.icon || 'circle'} size={16} style={{ color: 'var(--gold)' }} />
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <div className="font-semibold text-[15px] truncate">{inv.name}</div>
+                    <div className="hint" style={{ fontSize: 11 }}>{inv.ticker || tcfg?.label} · {inv.qty} {inv.currency}</div>
+                  </div>
+                  <div className="text-right">
+                    <Money n={value} compact className="font-semibold text-[14px]" />
+                    <div className="text-[12px]" style={{ color: gain >= 0 ? 'var(--green)' : 'var(--red)' }}>
+                      {gain >= 0 ? '+' : ''}{fmtCRC(gain, { compact: true })}
+                    </div>
+                  </div>
+                </div>
+              </Card>
+            );
+          })}
+        </div>
+      )}
+
+      <CompoundCalc />
+
+      <InvestmentForm open={open} onClose={() => { setOpen(false); setEditing(null); }} existing={editing} />
+    </div>
+  );
+};
+
+/* ============================================================
+ * COACH / WEALTH LADDER VIEW
+ * ============================================================ */
+const CoachView = () => {
+  const { state } = useStore();
+  const wl = currentWealthLevel(state);
+  const insights = computeInsights(state);
+  const sr = avgSavingsRate(state, 3);
+  const ef = emergencyFund(state);
+  const et = emergencyTarget(state);
+  const nw = netWorthByOwner(state);
+
+  return (
+    <div className="space-y-4 pb-4">
+      <div>
+        <div className="hint">Coach</div>
+        <div className="heading text-2xl mt-0.5">Tu escalera al millón</div>
+      </div>
+
+      <Card className="p-5 relative overflow-hidden">
+        <div className="absolute inset-0 pointer-events-none" style={{ background: 'radial-gradient(at 100% 0%, rgba(212,165,116,0.18), transparent 60%)' }} />
+        <div className="relative">
+          <div className="flex items-center justify-between mb-2">
+            <span className="chip chip-gold">Nivel {wl} / 7</span>
+            <span className="hint" style={{ fontSize: 12 }}>{Math.round(wl/7*100)}% del camino</span>
+          </div>
+          <div className="heading-tight text-2xl mb-2">{WEALTH_LADDER[Math.min(wl, 6)].name}</div>
+          <ProgressBar value={wl} max={7} tone="gold" height={10} />
+        </div>
+      </Card>
+
+      <div className="space-y-2.5">
+        {WEALTH_LADDER.map(step => {
+          const reached = step.level <= wl;
+          const isCurrent = step.level === wl + 1;
+          return (
+            <Card key={step.level} className="p-4" style={isCurrent ? { borderColor: 'var(--gold)', boxShadow: '0 0 0 1px var(--gold)' } : {}}>
+              <div className="flex items-start gap-3">
+                <div className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0"
+                     style={{ background: reached ? 'var(--green-dim)' : isCurrent ? 'var(--gold-dim)' : 'var(--surface-3)', color: reached ? 'var(--green)' : isCurrent ? 'var(--gold)' : 'var(--text-3)' }}>
+                  {reached ? <Icon name="check" size={18} /> : <span className="font-bold text-[14px]">{step.level}</span>}
+                </div>
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="font-semibold text-[15px]">{step.name}</div>
+                    {reached && <span className="chip chip-green">Logrado</span>}
+                    {isCurrent && <span className="chip chip-gold">Actual</span>}
+                  </div>
+                  <div className="hint mt-0.5">{step.goal}</div>
+                  <div className="text-[12px] mt-2" style={{ color: 'var(--text-2)', lineHeight: 1.5 }}>{step.hint}</div>
+                </div>
+              </div>
+            </Card>
+          );
+        })}
+      </div>
+
+      {insights.length > 0 && (
+        <div className="space-y-2">
+          <div className="heading text-[15px] px-1 mt-4">Alertas activas</div>
+          {insights.map(it => {
+            const toneColor = { good: 'var(--green)', warn: 'var(--amber)', bad: 'var(--red)', info: 'var(--blue)' }[it.tone] || 'var(--text-2)';
+            return (
+              <Card key={it.id} className="p-4 flex items-center gap-3">
+                <div className="w-10 h-10 rounded-xl flex items-center justify-center" style={{ background: toneColor + '22' }}>
+                  <Icon name={it.icon} size={16} style={{ color: toneColor }} />
+                </div>
+                <div className="flex-1 min-w-0">
+                  <div className="font-semibold text-[14px]">{it.label}</div>
+                  <div className="hint" style={{ fontSize: 12 }}>{it.hint}</div>
+                </div>
+                <div className="font-semibold text-[15px]" style={{ color: toneColor }}>{it.value}</div>
+              </Card>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+};
+
+/* ============================================================
+ * GOALS
+ * ============================================================ */
+const GoalForm = ({ open, onClose, existing }) => {
+  const { actions } = useStore();
+  const [name, setName] = useState(existing?.name || '');
+  const [target, setTarget] = useState(existing?.target || '');
+  const [current, setCurrent] = useState(existing?.current || 0);
+  const [deadline, setDeadline] = useState(existing?.deadline || '');
+  const [monthlyAllocation, setMA] = useState(existing?.monthlyAllocation || '');
+
+  useEffect(() => {
+    if (open) { setName(existing?.name || ''); setTarget(existing?.target || ''); setCurrent(existing?.current || 0); setDeadline(existing?.deadline || ''); setMA(existing?.monthlyAllocation || ''); }
+  }, [open, existing]);
+
+  const submit = () => {
+    if (!name || !target) return Toast.error('Faltan datos');
+    const data = { name, target: Number(target), current: Number(current)||0, deadline, monthlyAllocation: Number(monthlyAllocation)||0 };
+    if (existing) actions.updateGoal(existing.id, data); else actions.addGoal(data);
+    Toast.success(existing ? 'Meta actualizada' : 'Meta creada');
+    onClose();
+  };
+
+  return (
+    <Sheet open={open} onClose={onClose} title={existing ? 'Editar meta' : 'Nueva meta'}
+           footer={
+             <div className="flex gap-2">
+               {existing && <Btn variant="danger" onClick={() => { actions.removeGoal(existing.id); Toast.info('Eliminada'); onClose(); }}>Eliminar</Btn>}
+               <Btn variant="ghost" onClick={onClose} className="flex-1">Cancelar</Btn>
+               <Btn variant="primary" onClick={submit} className="flex-1">Guardar</Btn>
+             </div>
+           }>
+      <div className="space-y-4 py-2">
+        <Field label="Nombre"><input className="input" value={name} onChange={e=>setName(e.target.value)} placeholder="Casa propia, viaje, MacBook…" autoFocus /></Field>
+        <div className="grid grid-cols-2 gap-3">
+          <Field label="Monto objetivo"><input type="number" className="input" value={target} onChange={e=>setTarget(e.target.value)} /></Field>
+          <Field label="Llevás ahorrado"><input type="number" className="input" value={current} onChange={e=>setCurrent(e.target.value)} /></Field>
+        </div>
+        <div className="grid grid-cols-2 gap-3">
+          <Field label="Fecha objetivo"><input type="date" className="input" value={deadline} onChange={e=>setDeadline(e.target.value)} /></Field>
+          <Field label="Aporte mensual"><input type="number" className="input" value={monthlyAllocation} onChange={e=>setMA(e.target.value)} /></Field>
+        </div>
+      </div>
+    </Sheet>
+  );
+};
+
+const GoalsView = () => {
+  const { state } = useStore();
+  const [open, setOpen] = useState(false);
+  const [editing, setEditing] = useState(null);
+
+  return (
+    <div className="space-y-4 pb-4">
+      <div className="flex items-center justify-between">
+        <div>
+          <div className="hint">Metas</div>
+          <div className="heading text-2xl mt-0.5">A dónde vas</div>
+        </div>
+        <button onClick={() => { setEditing(null); setOpen(true); }} className="press h-10 px-4 rounded-full flex items-center gap-1.5 font-semibold text-[13px]" style={{ background: 'var(--green)', color: '#04130D' }}>
+          <Icon name="plus" size={16} /> Meta
+        </button>
+      </div>
+
+      {state.goals.length === 0 ? (
+        <Card className="p-8 text-center">
+          <Icon name="target" size={32} className="mb-2" style={{ color: 'var(--text-4)' }} />
+          <div className="hint mb-3">Sin metas. Definí algo concreto y la app te dice si vas en ruta.</div>
+          <Btn variant="primary" size="sm" onClick={() => setOpen(true)}>Crear primera meta</Btn>
+        </Card>
+      ) : (
+        <div className="space-y-3">
+          {state.goals.map(g => {
+            const pct = g.current / g.target;
+            const remaining = g.target - g.current;
+            const monthsLeft = g.deadline ? Math.max(0, Math.round(daysBetween(today(), g.deadline) / 30)) : null;
+            const monthlyNeeded = monthsLeft ? remaining / monthsLeft : 0;
+            const onTrack = g.monthlyAllocation >= monthlyNeeded;
+            return (
+              <Card key={g.id} className="p-4 card-press" onClick={() => { setEditing(g); setOpen(true); }}>
+                <div className="flex items-center justify-between mb-2">
+                  <div className="font-semibold text-[15px]">{g.name}</div>
+                  {g.deadline && <span className="hint" style={{ fontSize: 12 }}>{fmtDateLong(g.deadline)}</span>}
+                </div>
+                <div className="flex items-baseline gap-2 mb-2">
+                  <Money n={g.current} compact className="font-semibold text-lg" />
+                  <span className="hint">de</span>
+                  <Money n={g.target} compact muted className="hint" />
+                  <span className="ml-auto chip" style={{ background: pct >= 1 ? 'var(--green-dim)' : 'var(--surface-2)', color: pct >= 1 ? 'var(--green)' : 'var(--text-2)' }}>{fmtPct(pct, 0)}</span>
+                </div>
+                <ProgressBar value={pct} max={1} tone={pct >= 1 ? 'green' : 'gold'} height={8} />
+                {monthsLeft && (
+                  <div className="mt-3 text-[12px] flex items-center gap-1.5" style={{ color: onTrack ? 'var(--green)' : 'var(--amber)' }}>
+                    <Icon name={onTrack ? 'check-circle-2' : 'alert-triangle'} size={12} />
+                    <span>Necesitás <Money n={monthlyNeeded} compact muted />/mes · {monthsLeft} {monthsLeft === 1 ? 'mes' : 'meses'}</span>
+                  </div>
+                )}
+              </Card>
+            );
+          })}
+        </div>
+      )}
+
+      <GoalForm open={open} onClose={() => { setOpen(false); setEditing(null); }} existing={editing} />
+    </div>
+  );
+};
+
+/* ============================================================
+ * IMPUESTOS CR
+ * ============================================================ */
+const TAX_CALENDAR = [
+  { name: 'D-104 IVA', desc: 'Declaración mensual de IVA', day: 15, monthly: true },
+  { name: 'D-101 Renta', desc: 'Declaración anual de renta', day: 15, month: 3, monthly: false },
+  { name: 'D-103 Retenciones', desc: 'Si aplicás retención de fuente', day: 15, monthly: true },
+];
+
+const TaxesView = () => {
+  const { state, actions } = useStore();
+  const [ym, setYm] = useState(monthOf(today()));
+  const year = Number(yearOf(ym));
+  const iva = ivaForMonth(state, ym);
+  const renta = rentaAnnualEstimate(state, year);
+  const todayD = new Date();
+
+  const nextDeadlines = TAX_CALENDAR.map(c => {
+    let next;
+    if (c.monthly) {
+      next = new Date(todayD.getFullYear(), todayD.getMonth(), c.day);
+      if (next < todayD) next = new Date(todayD.getFullYear(), todayD.getMonth() + 1, c.day);
+    } else {
+      next = new Date(todayD.getFullYear(), c.month - 1, c.day);
+      if (next < todayD) next = new Date(todayD.getFullYear() + 1, c.month - 1, c.day);
+    }
+    return { ...c, next, days: Math.ceil((next - todayD) / 86400000) };
+  }).sort((a,b) => a.next - b.next);
+
+  return (
+    <div className="space-y-4 pb-4">
+      <div>
+        <div className="hint">Impuestos · Costa Rica</div>
+        <div className="heading text-2xl mt-0.5">Estimador fiscal</div>
+      </div>
+
+      <Card className="p-5">
+        <div className="flex items-center justify-between mb-3">
+          <div className="heading text-[15px]">IVA · {ym}</div>
+          <input type="month" className="input w-40 py-1.5 text-[13px]" value={ym} onChange={e=>setYm(e.target.value)} />
+        </div>
+        <div className="grid grid-cols-2 gap-3 mb-3">
+          <div className="surface-2 rounded-xl p-3">
+            <div className="hint" style={{ fontSize: 11 }}>IVA cobrado (ventas)</div>
+            <Money n={iva.ivaCollected} compact className="font-semibold text-base" tone="good" />
+          </div>
+          <div className="surface-2 rounded-xl p-3">
+            <div className="hint" style={{ fontSize: 11 }}>IVA pagado (compras)</div>
+            <Money n={iva.ivaPaid} compact className="font-semibold text-base" tone="bad" />
+          </div>
+        </div>
+        <div className="surface-2 rounded-xl p-4 border" style={{ borderColor: iva.toPay > 0 ? 'var(--amber)' : 'var(--green)' }}>
+          <div className="hint mb-1">A pagar a Hacienda</div>
+          <Money n={iva.toPay} className="hero-num text-2xl" tone={iva.toPay > 0 ? 'gold' : 'good'} />
+          <div className="hint mt-1" style={{ fontSize: 11 }}>Tasa {fmtPct(state.taxes.iva.rate, 0)} · Vence el 15 del próximo mes</div>
+        </div>
+      </Card>
+
+      <Card className="p-5">
+        <div className="heading text-[15px] mb-3">Renta · {year}</div>
+        <div className="grid grid-cols-2 gap-3 mb-3">
+          <div className="surface-2 rounded-xl p-3">
+            <div className="hint" style={{ fontSize: 11 }}>Utilidad gravable</div>
+            <Money n={renta.profit} compact className="font-semibold text-base" tone={renta.profit > 0 ? 'good' : 'bad'} />
+          </div>
+          <div className="surface-2 rounded-xl p-3">
+            <div className="hint" style={{ fontSize: 11 }}>Tasa efectiva</div>
+            <span className="font-semibold text-base">{fmtPct(renta.effectiveRate, 1)}</span>
+          </div>
+        </div>
+        <div className="surface-2 rounded-xl p-4 border" style={{ borderColor: renta.tax > 0 ? 'var(--amber)' : 'var(--green)' }}>
+          <div className="hint mb-1">Impuesto sobre la renta estimado</div>
+          <Money n={renta.tax} className="hero-num text-2xl" tone={renta.tax > 0 ? 'gold' : 'good'} />
+          <div className="hint mt-1" style={{ fontSize: 11 }}>Tramos personas físicas con actividad lucrativa 2026</div>
+        </div>
+        <div className="mt-3 hint" style={{ fontSize: 11, lineHeight: 1.5 }}>
+          Tramos: hasta ₡4.181K exento · ₡4.181K–6.244K 10% · 6.244K–10.414K 15% · 10.414K–20.872K 20% · más de 20.872K 25%.
+          Es estimación. Tu contador valida lo final.
+        </div>
+      </Card>
+
+      <Card className="p-4">
+        <div className="heading text-[15px] mb-3">Calendario fiscal</div>
+        <div className="space-y-2">
+          {nextDeadlines.map(d => (
+            <div key={d.name} className="surface-2 rounded-xl p-3 flex items-center gap-3">
+              <div className="w-10 h-10 rounded-lg flex items-center justify-center flex-shrink-0"
+                   style={{ background: d.days <= 7 ? 'var(--amber-dim)' : 'var(--surface-3)', color: d.days <= 7 ? 'var(--amber)' : 'var(--text-2)' }}>
+                <Icon name="calendar-clock" size={16} />
+              </div>
+              <div className="flex-1">
+                <div className="font-semibold text-[14px]">{d.name}</div>
+                <div className="hint" style={{ fontSize: 11 }}>{d.desc}</div>
+              </div>
+              <div className="text-right">
+                <div className="text-[13px] font-semibold">{fmtDateLong(d.next.toISOString().slice(0,10))}</div>
+                <div className="hint" style={{ fontSize: 11, color: d.days <= 7 ? 'var(--amber)' : 'var(--text-3)' }}>en {d.days} días</div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </Card>
+    </div>
+  );
+};
+
+/* ============================================================
+ * REPORTES
+ * ============================================================ */
+const ReportsView = () => {
+  const { state } = useStore();
+  const months = useMemo(() => {
+    const arr = [];
+    const now = new Date();
+    for (let i = 5; i >= 0; i--) {
+      const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+      arr.push(d.toISOString().slice(0,7));
+    }
+    return arr;
+  }, []);
+  const data = months.map(m => ({
+    ym: m,
+    income: incomeIn(state, m, 'personal'),
+    expense: expensesIn(state, m, 'personal'),
+    nakitProfit: nakitPL(state, m).profit,
+  }));
+  const maxBar = Math.max(...data.map(d => Math.max(d.income, d.expense, Math.abs(d.nakitProfit))), 1);
+
+  const exportExcel = () => {
+    if (!window.XLSX) { Toast.error('Excel no disponible'); return; }
+    const wb = XLSX.utils.book_new();
+    const txData = state.transactions.map(t => ({
+      Fecha: t.date, Tipo: t.type === 'income' ? 'Ingreso' : 'Gasto',
+      Cuenta: state.accounts[t.account]?.name || t.account, Categoría: t.category,
+      Monto: t.amount, Nota: t.note || '', Dueño: t.owner, Verificada: t.verified ? 'Sí' : 'No',
+    }));
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(txData), 'Movimientos');
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(state.nakit.sales), 'Ventas Nakit');
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(state.nakit.products), 'Productos');
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(state.investments), 'Inversiones');
+    XLSX.writeFile(wb, `capital-${today()}.xlsx`);
+    Toast.success('Excel exportado');
+  };
+
+  return (
+    <div className="space-y-4 pb-4">
+      <div className="flex items-center justify-between">
+        <div>
+          <div className="hint">Reportes</div>
+          <div className="heading text-2xl mt-0.5">Tu historia</div>
+        </div>
+        <Btn variant="gold" size="sm" leadingIcon="download" onClick={exportExcel}>Excel</Btn>
+      </div>
+
+      <Card className="p-5">
+        <div className="heading text-[15px] mb-4">6 meses · personal</div>
+        <div className="flex items-end gap-1.5 h-32">
+          {data.map(d => (
+            <div key={d.ym} className="flex-1 flex flex-col items-center gap-1">
+              <div className="w-full flex items-end justify-center gap-0.5 h-full">
+                <div className="flex-1 rounded-t" style={{ height: `${d.income/maxBar*100}%`, background: 'var(--green)', minHeight: d.income > 0 ? 4 : 0 }} title={`Ingresos ${fmtCRC(d.income, { compact: true })}`} />
+                <div className="flex-1 rounded-t" style={{ height: `${d.expense/maxBar*100}%`, background: 'var(--red)', opacity: 0.85, minHeight: d.expense > 0 ? 4 : 0 }} title={`Gastos ${fmtCRC(d.expense, { compact: true })}`} />
+              </div>
+              <div className="hint" style={{ fontSize: 10 }}>{d.ym.slice(5)}</div>
+            </div>
+          ))}
+        </div>
+        <div className="flex items-center justify-center gap-4 mt-3 text-[12px] hint">
+          <div className="flex items-center gap-1.5"><div className="w-3 h-3 rounded" style={{ background: 'var(--green)' }} />Ingresos</div>
+          <div className="flex items-center gap-1.5"><div className="w-3 h-3 rounded" style={{ background: 'var(--red)' }} />Gastos</div>
+        </div>
+      </Card>
+
+      <Card className="p-5">
+        <div className="heading text-[15px] mb-3">Resumen mes vs mes</div>
+        <div className="space-y-2.5">
+          {data.slice().reverse().map((d, i) => {
+            const net = d.income - d.expense;
+            return (
+              <div key={d.ym} className="flex items-center justify-between text-[14px] py-1">
+                <span className="font-medium">{d.ym}</span>
+                <div className="flex items-center gap-3 text-[13px]">
+                  <Money n={d.income} compact muted />
+                  <span className="hint">−</span>
+                  <Money n={d.expense} compact muted />
+                  <span className="hint">=</span>
+                  <Money n={net} compact tone="auto" className="font-semibold w-24 text-right" />
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </Card>
+    </div>
+  );
+};
+
+/* ============================================================
+ * SETTINGS
+ * ============================================================ */
+const SettingsView = () => {
+  const { state, actions } = useStore();
+  const [pat, setPat] = useState(state.settings.pat || '');
+  const [gistId, setGistId] = useState(state.settings.gistId || '');
+  const [syncing, setSyncing] = useState(false);
+
+  const saveTokens = () => {
+    actions.setSettings({ pat, gistId });
+    Toast.success('Tokens guardados');
+  };
+
+  const pull = async () => {
+    if (!pat || !gistId) return Toast.error('Falta PAT o gist ID');
+    setSyncing(true);
+    try {
+      const remote = await pullGist(pat, gistId);
+      actions.update(s => ({ ...deepMerge(s, remote), sync: { ...s.sync, lastPulled: Date.now() } }));
+      Toast.success('Datos descargados');
+    } catch (e) { Toast.error(e.message); } finally { setSyncing(false); }
+  };
+  const push = async () => {
+    if (!pat || !gistId) return Toast.error('Falta PAT o gist ID');
+    setSyncing(true);
+    try {
+      await pushGist(pat, gistId, state);
+      actions.update(s => ({ ...s, sync: { ...s.sync, lastPushed: Date.now() } }));
+      Toast.success('Subido al gist');
+    } catch (e) { Toast.error(e.message); } finally { setSyncing(false); }
+  };
+  const create = async () => {
+    if (!pat) return Toast.error('Falta PAT');
+    setSyncing(true);
+    try {
+      const id = await createGist(pat, state);
+      setGistId(id);
+      actions.setSettings({ pat, gistId: id });
+      Toast.success('Gist creado y vinculado');
+    } catch (e) { Toast.error(e.message); } finally { setSyncing(false); }
+  };
+
+  const reset = () => {
+    if (!confirm('¿Borrar todos los datos? No se puede deshacer.')) return;
+    localStorage.removeItem(STORAGE_KEY);
+    location.reload();
+  };
+
+  return (
+    <div className="space-y-4 pb-4">
+      <div>
+        <div className="hint">Ajustes</div>
+        <div className="heading text-2xl mt-0.5">Configuración</div>
+      </div>
+
+      <Card className="p-5">
+        <div className="heading text-[15px] mb-3">Apariencia</div>
+        <div className="flex items-center justify-between py-2">
+          <div>
+            <div className="font-medium text-[14px]">Tema</div>
+            <div className="hint" style={{ fontSize: 12 }}>{state.settings.theme === 'dark' ? 'Oscuro' : 'Claro'}</div>
+          </div>
+          <div className="flex gap-2">
+            <button onClick={() => actions.setSettings({ theme: 'dark' })}
+                    className="press surface-2 px-3 py-2 rounded-xl text-[12px] font-semibold"
+                    style={state.settings.theme === 'dark' ? { background: 'var(--surface-3)', color: 'var(--green)' } : {}}>
+              Oscuro
+            </button>
+            <button onClick={() => actions.setSettings({ theme: 'light' })}
+                    className="press surface-2 px-3 py-2 rounded-xl text-[12px] font-semibold"
+                    style={state.settings.theme === 'light' ? { background: 'var(--surface-3)', color: 'var(--green)' } : {}}>
+              Claro
+            </button>
+          </div>
+        </div>
+        <div className="flex items-center justify-between py-2">
+          <div>
+            <div className="font-medium text-[14px]">Modo privacidad</div>
+            <div className="hint" style={{ fontSize: 12 }}>Oculta los montos</div>
+          </div>
+          <Switch on={state.settings.privacy} onChange={v => actions.setSettings({ privacy: v })} />
+        </div>
+      </Card>
+
+      <Card className="p-5">
+        <div className="heading text-[15px] mb-3">Sincronización · GitHub Gist</div>
+        <div className="hint mb-4" style={{ fontSize: 12, lineHeight: 1.5 }}>
+          Tus datos quedan en un gist privado tuyo. Necesitás un PAT con scope <code className="px-1 py-0.5 rounded" style={{ background: 'var(--surface-3)' }}>gist</code> (github.com/settings/tokens).
+        </div>
+        <div className="space-y-3">
+          <Field label="Personal Access Token"><input type="password" className="input" value={pat} onChange={e=>setPat(e.target.value)} placeholder="ghp_..." /></Field>
+          <Field label="Gist ID (vacío para crear nuevo)"><input className="input" value={gistId} onChange={e=>setGistId(e.target.value)} placeholder="abc123..." /></Field>
+          <div className="flex gap-2">
+            <Btn variant="ghost" size="sm" onClick={saveTokens} className="flex-1">Guardar</Btn>
+            {!gistId && pat && <Btn variant="primary" size="sm" onClick={create} disabled={syncing}>Crear gist</Btn>}
+            {gistId && (
+              <Fragment>
+                <Btn variant="ghost" size="sm" onClick={pull} disabled={syncing} leadingIcon="download">Bajar</Btn>
+                <Btn variant="primary" size="sm" onClick={push} disabled={syncing} leadingIcon="upload">Subir</Btn>
+              </Fragment>
+            )}
+          </div>
+          {state.sync.lastPushed && <div className="hint" style={{ fontSize: 11 }}>Último push: {new Date(state.sync.lastPushed).toLocaleString('es-CR')}</div>}
+        </div>
+      </Card>
+
+      <Card className="p-5">
+        <div className="heading text-[15px] mb-3">Perfil</div>
+        <div className="space-y-3">
+          <Field label="Nombre"><input className="input" value={state.profile.name} onChange={e=>actions.setProfile({ name: e.target.value })} /></Field>
+          <Field label="Año de nacimiento"><input type="number" className="input" value={state.profile.birthYear || ''} onChange={e=>actions.setProfile({ birthYear: Number(e.target.value) || null })} /></Field>
+          <Field label="Ingreso esperado / mes"><input type="number" className="input" value={state.profile.monthlyIncomeExpected || ''} onChange={e=>actions.setProfile({ monthlyIncomeExpected: Number(e.target.value) || 0 })} /></Field>
+        </div>
+      </Card>
+
+      <Card className="p-5">
+        <div className="heading text-[15px] mb-3">Datos</div>
+        <Btn variant="danger" size="sm" onClick={reset} leadingIcon="trash-2">Borrar todos los datos</Btn>
+      </Card>
+
+      <div className="text-center hint pt-4" style={{ fontSize: 11 }}>
+        Capital v1 · Tus datos viven en tu dispositivo.
+      </div>
+    </div>
+  );
+};
+
+/* ============================================================
+ * APP SHELL
+ * ============================================================ */
+const TabBar = ({ route, onNav }) => {
+  const tabs = [
+    { id: 'dashboard', icon: 'home', label: 'Inicio' },
+    { id: 'personal', icon: 'wallet', label: 'Personal' },
+    { id: 'nakit', icon: 'gem', label: 'Nakit' },
+    { id: 'inv', icon: 'trending-up', label: 'Invertir' },
+    { id: 'more', icon: 'more-horizontal', label: 'Más' },
+  ];
+  return (
+    <div className="tabbar">
+      <div className="tabbar-grid max-w-2xl mx-auto">
+        {tabs.map(t => (
+          <button key={t.id} onClick={() => onNav(t.id)} className={`tab-btn ${route === t.id || (t.id === 'more' && ['coach','goals','taxes','reports','settings'].includes(route)) ? 'active' : ''}`}>
+            <Icon name={t.icon} size={20} />
+            <span>{t.label}</span>
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+};
+
+const MoreView = ({ onNav }) => {
+  const items = [
+    { id: 'coach', icon: 'trending-up', label: 'Coach · Escalera', color: 'var(--gold)' },
+    { id: 'goals', icon: 'target', label: 'Metas', color: 'var(--green)' },
+    { id: 'taxes', icon: 'file-text', label: 'Impuestos CR', color: 'var(--blue)' },
+    { id: 'reports', icon: 'bar-chart-3', label: 'Reportes', color: 'var(--violet)' },
+    { id: 'settings', icon: 'settings', label: 'Ajustes', color: 'var(--text-2)' },
+  ];
+  return (
+    <div className="space-y-4 pb-4">
+      <div>
+        <div className="hint">Más</div>
+        <div className="heading text-2xl mt-0.5">Todo lo demás</div>
+      </div>
+      <div className="grid grid-cols-2 gap-3">
+        {items.map(it => (
+          <Card key={it.id} className="p-5 card-press" onClick={() => onNav(it.id)}>
+            <Icon name={it.icon} size={22} style={{ color: it.color }} />
+            <div className="font-semibold text-[14px] mt-3">{it.label}</div>
+          </Card>
+        ))}
+      </div>
+    </div>
+  );
+};
+
+const App = () => {
+  const { state } = useStore();
+  const [route, setRoute] = useState('dashboard');
+
+  if (!state.profile.onboarded) return <OnboardingView />;
+
+  const view = (() => {
+    switch (route) {
+      case 'dashboard': return <DashboardView onNav={setRoute} />;
+      case 'personal': return <PersonalView />;
+      case 'nakit': return <NakitView />;
+      case 'inv': return <InvestmentsView />;
+      case 'coach': return <CoachView />;
+      case 'goals': return <GoalsView />;
+      case 'taxes': return <TaxesView />;
+      case 'reports': return <ReportsView />;
+      case 'settings': return <SettingsView />;
+      case 'more': return <MoreView onNav={setRoute} />;
+      default: return <DashboardView onNav={setRoute} />;
+    }
+  })();
+
+  return (
+    <div style={{ minHeight: '100vh' }}>
+      <main className="max-w-2xl mx-auto px-4 pt-6" style={{ paddingBottom: 96 }} key={route}>
+        <div style={{ animation: 'fadeIn .25s var(--ease-out)' }}>{view}</div>
+      </main>
+      <TabBar route={route} onNav={setRoute} />
+      <ToastStack />
+    </div>
+  );
+};
+
+/* ============================================================
+ * BOOT
+ * ============================================================ */
+const root = ReactDOM.createRoot(document.getElementById('root'));
+root.render(
+  <StateProvider><App /></StateProvider>
+);
+
+// Register SW
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  });
+}
+</script>
+</body>
+</html>
